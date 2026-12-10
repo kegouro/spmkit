@@ -15,6 +15,7 @@ and interactive region selection are part of the work.
 | Install a specific release or development state | [Installation](getting-started/installation.md) | `spmkit --version` and `spmkit --help` succeed |
 | Analyze a file or an in-memory surface | [First analysis](getting-started/first-analysis.md) | roughness values with declared units and preprocessing |
 | Explore data interactively | [Fathom quick start](getting-started/fathom-quick-start.md) | a channel is loaded into the `Imagen` perspective |
+| Review NID force curves and trace an export | [Public NID example](getting-started/nid-review.md) | reviewed pull-off, annotation JSONL and exported figure |
 | Connect discovery, synthetic truth, and validation | [Example workflows](ecosystem/workflows/index.md) | a provenance-preserving artifact chain |
 
 ## Requirements
@@ -25,7 +26,9 @@ and interactive region selection are part of the work.
 - format-specific extras only where the [format matrix](FILE_FORMATS.md) says
   they are required.
 
-## Thirty-second source install
+Browse the [full tutorial progression](getting-started/tutorials.md) for prerequisites and expected results.
+
+## Install from source
 
 The site documents the `0.1.5.dev0` source tree. Install that state explicitly:
 

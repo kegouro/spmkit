@@ -64,7 +64,7 @@ python -c "from spmkit.gui.app_workspace import build_workspace; print('Fathom i
 1. Install the `gui` extra and launch `spmkit gui`.
 2. Open a file with **Ctrl+O**, the toolbar action or drag-and-drop.
 3. Inspect the file route. Mixed image/force containers prompt for the intended kind.
-4. Choose a perspective from the top bar or press **Ctrl+K**.
+4. Choose a perspective from the toolbar selector or press **Ctrl+K**.
 5. Confirm channel, units, physical field of view and direction.
 6. Configure leveling, model, tip geometry, thresholds or other visible parameters.
 7. Run the operation and inspect the result plus available QC indicators.
@@ -85,8 +85,8 @@ python -c "from spmkit.gui.app_workspace import build_workspace; print('Fathom i
 | Log | preserves task and batch messages visible to the user |
 | Command palette | searches registered actions and all current perspectives |
 
-A project stores the open file reference, current analysis parameters and active
-perspective. It is not a copy of the instrument file; keep the original at a
+A project stores the file reference, current analysis parameters and active
+perspective. Projects with a stored checksum verify the acquisition before reopening. It is not a copy of the instrument file; keep the original at a
 stable lawful location.
 
 ## Which Fathom perspective should I use?
@@ -111,16 +111,18 @@ English intent is followed by the current display label and internal key.
 
 ## Current interface gallery
 
-All images below are generated from deterministic synthetic data by
-`scripts/gen_docs_media.py`. They demonstrate the interface and routing only.
+The image view uses the public Lancaster AFM scan. The remaining captures below
+use deterministic synthetic examples. The [NID force tutorial](../getting-started/nid-review.md)
+shows the adhesion dialog on the public Nanosurf acquisition.
+[Media provenance and regeneration](../assets/worked-examples/README.md)
 
 <div class="spm-capability-grid">
-  <figure class="spm-media-frame"><img src="../../assets/ecosystem/fathom/image.png" width="1426" height="1244" alt="Fathom Image perspective with synthetic topography" loading="lazy"><figcaption class="spm-media-caption">Image: synthetic topography and analysis controls.</figcaption></figure>
-  <figure class="spm-media-frame"><img src="../../assets/ecosystem/fathom/grains.png" width="1592" height="1244" alt="Fathom Grains perspective with synthetic particles" loading="lazy"><figcaption class="spm-media-caption">Grains: segmentation on synthetic morphology.</figcaption></figure>
-  <figure class="spm-media-frame"><img src="../../assets/ecosystem/fathom/force.png" width="1592" height="1244" alt="Fathom Force Curve perspective with a synthetic Hertz curve" loading="lazy"><figcaption class="spm-media-caption">Force Curve: deterministic synthetic Hertz-like data and fit.</figcaption></figure>
-  <figure class="spm-media-frame"><img src="../../assets/ecosystem/fathom/map.png" width="1592" height="1244" alt="Fathom Map perspective with a synthetic modulus field" loading="lazy"><figcaption class="spm-media-caption">Map: synthetic soft/hard domains in a force volume.</figcaption></figure>
-  <figure class="spm-media-frame"><img src="../../assets/ecosystem/fathom/resonance.png" width="1592" height="1244" alt="Fathom Thermal Tune perspective with a synthetic resonance spectrum" loading="lazy"><figcaption class="spm-media-caption">Thermal Tune: generated resonance spectrum.</figcaption></figure>
-  <figure class="spm-media-frame"><img src="../../assets/ecosystem/fathom/evaporation.png" width="1592" height="1244" alt="Fathom Evaporation perspective with a synthetic time series" loading="lazy"><figcaption class="spm-media-caption">Evaporation: generated frequency/mass series.</figcaption></figure>
+  <figure class="spm-media-frame"><img src="../../assets/worked-examples/fathom_image_real.png" width="1440" height="900" alt="Fathom Image perspective showing experimental AFM topography, a height profile, and roughness" loading="lazy"><figcaption class="spm-media-caption">Image: Lancaster AFM scan with a line profile and roughness controls.</figcaption></figure>
+  <figure class="spm-media-frame"><img src="../../assets/worked-examples/fathom_grains.png" width="1440" height="900" alt="Fathom Grains perspective with synthetic particles" loading="lazy"><figcaption class="spm-media-caption">Grains: segmentation on synthetic morphology.</figcaption></figure>
+  <figure class="spm-media-frame"><img src="../../assets/worked-examples/fathom_force.png" width="1440" height="900" alt="Fathom Force Curve perspective with a synthetic Hertz curve" loading="lazy"><figcaption class="spm-media-caption">Force Curve: deterministic synthetic Hertz-like data and fit.</figcaption></figure>
+  <figure class="spm-media-frame"><img src="../../assets/worked-examples/fathom_map.png" width="1440" height="900" alt="Fathom Map perspective with a synthetic modulus field" loading="lazy"><figcaption class="spm-media-caption">Map: synthetic soft/hard domains in a force volume.</figcaption></figure>
+  <figure class="spm-media-frame"><img src="../../assets/worked-examples/fathom_resonance.png" width="1440" height="900" alt="Fathom Thermal Tune perspective with a synthetic resonance spectrum" loading="lazy"><figcaption class="spm-media-caption">Thermal Tune: generated resonance spectrum.</figcaption></figure>
+  <figure class="spm-media-frame"><img src="../../assets/worked-examples/fathom_evaporation.png" width="1440" height="900" alt="Fathom Evaporation perspective with a synthetic time series" loading="lazy"><figcaption class="spm-media-caption">Evaporation: generated frequency/mass series.</figcaption></figure>
 </div>
 
 ## Shortcuts and command palette

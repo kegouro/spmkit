@@ -1,11 +1,11 @@
 # Installation
 
-SPM-Kit requires Python 3.11 or newer. The numerical Core is headless; Fathom
+SPM-Kit requires Python 3.11 or newer, NumPy ≥2.0 and SciPy ≥1.14. The numerical Core is headless; Fathom
 adds PyQt6, pyqtgraph and plotting dependencies through the `gui` extra.
 
 ## Choose a version deliberately
 
-| Source | Version on 29 July 2026 | Command | Use when |
+| Source | Version verified 10 December 2026 | Command | Use when |
 |---|---|---|---|
 | PyPI | `0.1.2` | `python -m pip install spmkit` | You specifically need the older published wheel |
 | GitHub release | `0.1.4` | `python -m pip install "spmkit @ git+https://github.com/kegouro/spmkit@v0.1.4"` | You need the latest tagged source release |
@@ -19,7 +19,7 @@ produce the release or development versions documented here.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install "spmkit @ git+https://github.com/kegouro/spmkit@v0.1.4"
+python -m pip install "spmkit @ git+https://github.com/kegouro/spmkit@main"
 spmkit --version
 spmkit --help
 ```
@@ -43,14 +43,19 @@ tests, not a useful interactive session.
 |---|---|
 | `gui` | Fathom: PyQt6, pyqtgraph and visualization support |
 | `gwy` | `.gwy` read/write through `gwyfile` |
-| `nanosurf` | `.nhf` support through NSFopen |
+| `nanosurf` | Optional NSFopen package for separate Nanosurf reading and comparisons |
 | `afm` | optional long-tail readers through `afmformats` |
 | `jpk` | JPK TIFF support through `tifffile` |
 | `hdf5` | HDF5 export/read dependencies |
-| `grains` | SciPy-backed grain analysis |
+| `parallel` | Joblib backend for the per-curve force-volume pipeline |
+| `pandas` | Optional DataFrame exports |
 | `viz` | publication figures and scientific colormaps |
 | `report` | HTML/PDF reporting dependencies |
-| `all` | all runtime extras listed in `pyproject.toml` |
+| `all` | Bundle of `hdf5,gwy,nanosurf,afm,jpk,viz,report,gui` |
+
+Grain analysis uses SciPy from the core installation. The experimental `.nhf`
+reader is the native HDF5 route and needs `hdf5`. GPU execution uses CuPy in a
+compatible CUDA environment. PDF reports may require an installed LaTeX toolchain.
 
 ## Editable development install
 

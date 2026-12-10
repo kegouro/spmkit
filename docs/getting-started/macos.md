@@ -1,7 +1,9 @@
 # macOS and Linux from a clean clone
 
 This consolidation was executed on Linux x86_64 with Python 3.12.13. macOS,
-Apple Silicon, native display behavior and instrument access remain untested.
+Apple Silicon was subsequently exercised in the documentation refresh with
+Python 3.12.13, the Core/validation suites and Fathom offscreen. Native
+interactive display behavior and instrument access were outside that run.
 Python >=3.11 remains the package minimum; use 3.12 for the frozen evidence
 constraints below. No ROOT, MATLAB, local sibling repository or Gwyddion
 installation is required to run the numerical engine or Fathom.

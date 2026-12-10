@@ -36,6 +36,10 @@ gui/  ─┘
 | `core.io` | detect and read supported variants | path → `SPMData` or force-data model |
 | `core.models` | carry arrays, units, dimensions, direction, and metadata | immutable typed values |
 | `core.analysis` | leveling, statistics, spectral, force, KPFM, grain, and resonance work | model + explicit parameters → result |
+| `core.pipeline` and `core.registry` | Execute recipes and expose operation contracts and evidence | typed input plus parameters → result context |
+| `core.project` | Store active perspective, source identity and analysis recipe | `.spmproj` project plus acquisition on disk |
+| `core.viz`, `core.adhesion_review`, force batch modules | Render figures and orchestrate review/measurement workflows independent of Qt | review decisions, rows, maps and indexed figures |
+| `compat.gwyddion` | Record scoped reference profiles and compatibility conventions | reference identity and profile metadata |
 | `core.export`, reports | serialize inspectable artifacts | result → CSV, JSON, HDF5, image, or report |
 | `cli` | stable shell orchestration | command arguments → files and terminal summary |
 | `gui` / Fathom | interactive orchestration | user selection → Core call → visual result |

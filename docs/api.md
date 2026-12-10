@@ -13,8 +13,8 @@ instrument variant.
 ## Install
 
 ```bash
-python -m pip install spmkit                    # PyPI 0.1.2
-python -m pip install "spmkit[gwy,hdf5]"        # selected optional features
+python -m pip install -e .                     # from a clone of current source
+python -m pip install -e ".[gwy,hdf5]"          # selected optional features
 ```
 
 The current source and GitHub-release options are listed in the
@@ -464,6 +464,43 @@ print(fit.young_modulus, fit.young_modulus_std, fit.r_squared, fit.rmse)
 
 Do not treat a successful fit as evidence that the chosen contact model or calibration
 is valid for the sample.
+
+### Advanced force analysis and inspection
+
+The separate force kernels expose explicit prerequisite stages. Calibration
+preserves the source state, separation defines the coordinate used for downstream
+analysis, and the baseline and contact procedures retain their diagnostics.
+Use [force coordinate semantics](architecture/FORCE_COORDINATE_SEMANTICS.md)
+to choose between sensor height, separation and indentation.
+
+| Job | Starting points |
+|---|---|
+| Force preparation | `calibrate_force_curve`, `compute_tip_sample_separation`, `fit_force_baseline`, `correct_force_baseline`, `contact_point_ensemble` from `spmkit.core.analysis` |
+| Force mechanics, time-dependent fits and single-molecule analysis | [Registered force capability families and API paths](parity/CAPABILITY_LEDGER.md) |
+| Acquisition order and signed work in J | `coordinate_path_diagnostics`, `integrate_force_path_work` from `spmkit.core.analysis` |
+| NID manual step and adhesion | `measure_force_step` from `spmkit.core.analysis.force_steps` and `measure_retract` from `spmkit.core.adhesion_review` |
+| NID batch windows and indexed figures | `analyze_window_files` from `spmkit.core.force_window_batch` and `export_batch_figures` from `spmkit.core.viz.window_figures` |
+
+For progression with input data and units, follow the
+[worked NID example](getting-started/nid-review.md) and
+[JPK tutorials](getting-started/tutorials.md).
+
+## Inspect the operation registry
+
+```python
+from spmkit.core.registry import list_operations, resolve_callable
+
+for operation in list_operations():
+    print(operation.operation_id, operation.family, operation.maturity.value)
+
+operation = list_operations()[0]
+callable_operation = resolve_callable(operation.operation_id)
+print(operation.public_import, operation.evidence)
+```
+
+The registry records named operation contracts, units, parameter and mask rules,
+and evidence paths. Inspect the [generated ledger](parity/CAPABILITY_LEDGER.md)
+for distinctions between software support and numerical comparisons.
 
 ## Export
 

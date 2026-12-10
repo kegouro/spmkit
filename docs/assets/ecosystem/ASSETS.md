@@ -40,6 +40,9 @@ copies are retired in favor of the structured component directories. Data
 Hunter's PNG screenshots remain archival sources; the smaller semantic SVG
 variants are used on the portal.
 
+The November workspace is shown in the [current media collection](../worked-examples/README.md).
+The original portal gallery PNGs remain in the inventory as earlier interface captures.
+
 ## Page-weight budget
 
 The portal-specific budget is: no HTML document above 250 KiB, no eagerly loaded

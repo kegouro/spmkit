@@ -37,7 +37,7 @@ The existing physical Sphere Revolution implementation (`estimate_sphere_revolut
 
 The public API for Gwyddion Sphere Revolution compatibility shall provide three functions in `spmkit.core.analysis.background`:
 
-```python
+```text
 estimate_gwyddion_sphere_revolution_background(
     channel: SPMChannel,
     radius_px: float = 20.0,
@@ -46,7 +46,7 @@ estimate_gwyddion_sphere_revolution_background(
 ) -> SPMChannel
 ```
 
-```python
+```text
 remove_gwyddion_sphere_revolution_background(
     channel: SPMChannel,
     radius_px: float = 20.0,
@@ -55,7 +55,7 @@ remove_gwyddion_sphere_revolution_background(
 ) -> SPMChannel
 ```
 
-```python
+```text
 analyze_gwyddion_sphere_revolution_background(
     channel: SPMChannel,
     radius_px: float = 20.0,
@@ -335,14 +335,14 @@ Implementation will add one private module and modify two existing files:
 
 Private API signatures in `_gwyddion_sphere_revolution.py`:
 
-```python
+```text
 _gwyddion_sphere_background(
     data: FloatArray,
     radius: float,
 ) -> FloatArray
 ```
 
-```python
+```text
 _gwyddion_sphere_result(
     data: FloatArray,
     radius: float,
@@ -351,7 +351,7 @@ _gwyddion_sphere_result(
 ) -> tuple[FloatArray, FloatArray]
 ```
 
-```python
+```text
 _gwyddion_sphere_corrected(
     data: FloatArray,
     radius: float,

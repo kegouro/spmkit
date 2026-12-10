@@ -8,6 +8,10 @@ spmkit --help
 
 ---
 
+Los comandos de imagen usan el registro compacto (`.nid`, `.nhf`, `.gwy` y
+el `.npz` de SPM-Kit). Los comandos de fuerza usan la ruta que indica cada
+sección. Véase la [matriz de formatos](FILE_FORMATS.md).
+
 ## Opciones globales
 
 | Opción | Descripción |
@@ -29,7 +33,7 @@ spmkit info FILE
 
 | Argumento | Descripción |
 |-----------|-------------|
-| `FILE` | Ruta al archivo `.nid` o `.nhf` |
+| `FILE` | Archivo del registro compacto de imagen |
 
 **Ejemplo:**
 
@@ -87,11 +91,11 @@ Salida:
 ┌───────────┬──────────────┐
 │ Parámetro │        Valor │
 ├───────────┼──────────────┤
-│ sa        │    2.388e-08 │
-│ sq        │    3.901e-08 │
-│ sz        │    2.205e-07 │
-│ ssk       │       2.4395 │
-│ sku       │       8.2629 │
+│ Sa        │    2.388e-08 │
+│ Sq        │    3.901e-08 │
+│ Sz        │    2.205e-07 │
+│ Ssk       │       2.4395 │
+│ Sku       │       8.2629 │
 └───────────┴──────────────┘
 ```
 
@@ -124,13 +128,15 @@ spmkit analyze scan.nid --output ./out --tip-wf 4.8
 Genera:
 
 - `out/scan_roughness.csv` y `out/scan_roughness.json`
+- `out/scan_run_manifest.json` con SHA-256, versión, parámetros y avisos
 - `out/scan_kpfm.csv` y `out/scan_kpfm.json` (si existe canal CPD)
 
 ---
 
 ## `spmkit nanomech`
 
-Ajusta una curva fuerza-distancia (modelo de Hertz) y estima el módulo de Young.
+Ajusta una curva fuerza-distancia a partir del canal de espectroscopía de
+un NID. Para JPK y el pipeline por curvas, usa [`forcecurve`](#spmkit-forcecurve).
 
 ```bash
 spmkit nanomech FILE [OPTIONS]
@@ -241,7 +247,7 @@ spmkit figure FILE [OPTIONS]
 |--------|-------------|-------------|
 | `--channel`, `-c` | `Z-Axis` | Canal a visualizar |
 | `--output`, `-o` | `figure.png` | Archivo de salida (`.png`, `.svg`, `.pdf`) |
-| `--colormap` | `batlow` | Colormap (colormaps Crameri disponibles) |
+| `--colormap` | `gold` | Colormap (colormaps Crameri disponibles) |
 | `--title` | (nombre del canal) | Título de la figura |
 
 **Ejemplo:**
@@ -305,6 +311,17 @@ spmkit evaporation ./tuning_series/ -k 0.3 --output evap.csv
 
 ---
 
+## `spmkit profile`
+
+Extrae un perfil bilineal. Los puntos de entrada son `(x, y)` en píxeles desde
+cero, con `x` en la columna e `y` en la fila. El CSV conserva distancia ya
+escalada, valores del canal y las unidades del perfil. Especifica el nivelado
+aplicado y, si el nombre se repite, la dirección o el grupo.
+
+```bash
+spmkit profile scan.nid -c Z-Axis --x0 5 --y0 10 --x1 45 --y1 32 --n 80 -o profile.csv
+```
+
 ## `spmkit psd`
 
 Análisis espectral: dimensión fractal, exponente de Hurst y longitud de correlación.
@@ -352,3 +369,69 @@ spmkit gui
 
 !!! tip
     Si ves `ImportError`, instala el extra: `pip install "spmkit[gui]"`
+
+---
+
+## `spmkit verify`
+
+`spmkit verify scan.nid` audita la estructura, el alcance de bytes y las
+propiedades numéricas de los canales NID. Devuelve un código distinto de cero
+si falla una comprobación. Conserva el archivo original y el diagnóstico.
+
+## `spmkit workspace`
+
+`spmkit workspace [FILE]` abre Fathom directamente. La opción de compatibilidad
+`spmkit gui --legacy` abre la interfaz anterior.
+
+## `spmkit forcecurve`
+
+`spmkit forcecurve FILE --curve 0 --model sphere --tip-radius 5e-6` ajusta una
+curva de fuerza mediante un pipeline. La selección de curva empieza en cero.
+Usa el radio medido en metros y revisa calibración, eje y calidad de ajuste.
+La tabla muestra módulo en kPa, adhesión en nN y, cuando se calcula, disipación en fJ.
+
+## `spmkit forcemap`
+
+`spmkit forcemap FILE --tip-radius 5e-6 -o modulus.csv -f properties.png`
+calcula propiedades de un volumen. El CSV contiene el mapa de Young en Pa.
+`--pipeline` elige la receta por curva. El motor vectorizado `--fast`
+requiere ramas de aproximación con igual número de muestras.
+Para la ruta rápida usa `--backend cpu` o `--backend gpu` con CuPy y CUDA
+compatibles. Contrasta los conteos de curvas resultantes con los de adquisición.
+
+## `spmkit forcereport`
+
+`spmkit forcereport FILE --tip-radius 5e-6 --formats html,latex -o report`
+produce el informe de fuerza a partir de un lector compatible.
+`--formats html,pdf` es el valor predeterminado. El PDF requiere una cadena
+LaTeX disponible. Instala el extra `report`.
+
+## `spmkit forceexport`
+
+`spmkit forceexport FILE --tip-radius 5e-6 -o export --no-report` escribe un
+paquete con mapas, tabla por curva y resumen. Esta ruta rápida requiere
+ramas de aproximación de igual longitud. Omite `--no-report` para solicitar
+HTML/PDF. [Guía de fuerza y recetas](force-spectroscopy.md)
+
+## `spmkit force-steps`
+
+`spmkit force-steps annotations.csv > steps.jsonl` procesa columnas
+`source,curve,branch,cycle,boundary,window`. La ruta de origen se resuelve
+respecto del CSV. Los índices empiezan en cero. La frontera es la primera
+muestra posterior al salto. Conserva todas las filas, incluido el motivo de
+cualquier rechazo. El comando sale con código 1 si alguna fila fue rechazada.
+[Ejercicio con el NID público](getting-started/nid-review.md#3-try-a-reproducible-annotated-force-step-measurement)
+
+## `spmkit fbatch`
+
+`spmkit fbatch FOLDER --tip-radius 5e-6 -o batch.csv` aplica una receta de
+fuerza y conserva un resultado por archivo. Usa `--recipe` para cargar YAML
+o `--parallel` con el extra `parallel`. Revisa curvas válidas y errores por
+adquisición antes de comparar medianas.
+
+## `spmkit jkr`
+
+`spmkit jkr FILE --curve 0 --tip-radius 5e-6 --poisson 0.3` ejecuta el
+modelo adhesivo experimental que usa la CLI. Requiere una curva calibrada
+y devuelve el módulo y el trabajo de adhesión bajo los supuestos de JKR.
+Consulta su alcance en el [estado científico](scientific-status.md).

@@ -102,9 +102,9 @@ $$
 | <span class="spm-level spm-level--3" data-level="3">CROSS_VALIDATED</span> | Cross validated | Agreement is campaign- and tolerance-specific |
 
 ```python
-from spmkit.core import mechanics
+from spmkit.core.analysis import mechanics
 
-result = mechanics.fit_hertz(force, indentation, radius=tip_radius)
+result = mechanics.fit_hertz(curve, tip_radius=tip_radius)
 ```
 
 !!! warning "Limitations stay visible"

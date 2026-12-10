@@ -2,7 +2,12 @@
 
 spmkit analiza curvas de fuerza (force-distance) de instrumentos **JPK/Bruker**
 (`.jpk-force`) y **NanoSurf** (force-volume en `.nid`), con un pipeline reproducible
-que reemplaza el análisis de Nanosurf ANA y JPK Data Processing.
+para flujos de análisis de curvas y mapas de fuerza.
+
+Practica la lectura, la revisión de adhesión y la exportación con el
+[NID público de NSFopen](getting-started/nid-review.md). Véase también la
+[semántica de coordenadas](architecture/FORCE_COORDINATE_SEMANTICS.md) antes de
+elegir altura del sensor, separación o indentación.
 
 ## Flujo
 
@@ -24,8 +29,12 @@ spmkit forcecurve muestra.jpk-force --model dmt --tip-radius 2e-8
 Analizar un force-volume y guardar el mapa de propiedades como figura:
 
 ```bash
-spmkit forcemap muestra.nid --figure mapas.png --parallel
+spmkit forcemap muestra.nid --pipeline --figure mapas.png
 ```
+
+Para ramas de aproximación de largo variable, usa `--pipeline`. Añade
+`--parallel` con el extra del mismo nombre. Revisa el eje efectivo antes de
+interpretar el módulo si el lector no dispone de separación.
 
 Procesar por lotes una carpeta completa con una receta reproducible:
 
@@ -52,7 +61,7 @@ print(ctx["young_modulus"], ctx["r_squared"], ctx["adhesion"])
 
 # Un force-volume NanoSurf → mapas de propiedades
 volume = load_nid_force("muestra.nid")
-result = analyze_volume(volume, recipe, parallel=True)
+result = analyze_volume(volume, recipe)
 print(result.stats("young_modulus"))          # media, mediana, σ, mín, máx
 emap = result.maps["young_modulus"]           # arreglo 2D (grid_shape)
 ```
@@ -85,8 +94,9 @@ Modelos de contacto: `sphere`, `paraboloid`, `cone`, `dmt`.
 
 - Los `.jpk-force` traen la calibración (InVOLS, constante de resorte) en sus
   metadatos y se aplican automáticamente.
-- Para `.nid` con la separación punta-muestra saturada, el ajuste usa la altura del
-  piezo (módulo "aparente"); ver `docs/design/FORCE_SPECTROSCOPY.md` §18.
+- Para variantes NID sin separación utilizable, comprueba cuándo el flujo recurre
+  a la altura medida. Una estimación obtenida en ese eje puede ser aparente.
+  [Semántica de coordenadas](architecture/FORCE_COORDINATE_SEMANTICS.md)
 
 ## Medición de posibles escalones de fuerza
 

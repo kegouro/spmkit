@@ -29,6 +29,9 @@ researcher should check before treating an output as scientific evidence.
   documented pre-freeze unblinding incident.
 - NanoSurf `.nid` comparisons include selected laboratory-context files, but
   the private instrument corpus is not distributed.
+- The fast force-volume path requires equal approach lengths. Use
+  `forcemap --pipeline` on variable-length acquisitions. Native NID can retain
+  calibrated force and sensor height even if separation is absent.
 - Optional adapters inherit behavior from their installed dependency versions.
 - Instrument metadata is preserved when available; its presence does not prove
   calibration, traceability, or scientific suitability.

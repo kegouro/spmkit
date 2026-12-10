@@ -14,7 +14,7 @@ reference, keyboard shortcuts, workflows, supported formats, validation, and
 limitations.
 
 **Documented source:** `0.1.5.dev0` · **GitHub release:** `0.1.4` ·
-**PyPI distribution:** `0.1.2` · **Manual build:** 2026-07-29
+**PyPI distribution:** `0.1.2` · **Manual build:** 2026-12-10
 
 ---
 

@@ -1,7 +1,7 @@
 """Dispatch unificado de carga por capacidades — ``inspect_any`` / ``load_any``.
 
-Fuente única para abrir cualquier formato registrado: primero **inspecciona** (barato,
-solo cabecera) para saber qué contiene el archivo, luego **carga** el ``kind`` pedido.
+Inspecciona los tipos declarados y carga el ``kind`` pedido. El alcance de la
+inspección depende del lector.
 La GUI usa ``inspect_any`` para ofrecer "abrir como Imagen / como Mapa de curvas" cuando
 un archivo declara varios ``kinds`` (p. ej. un QI).
 """

@@ -7,6 +7,7 @@ import matplotlib
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
+from spmkit_phantoms.models import SurfacePhantom
 from spmkit_phantoms.surfaces import (
     flat_surface,
     gaussian_particles,
@@ -15,32 +16,42 @@ from spmkit_phantoms.surfaces import (
     step_surface,
 )
 
-OUTPUT = Path(__file__).resolve().parents[1] / "docs" / "assets" / "ecosystem" / "phantoms"
-OUTPUT.mkdir(parents=True, exist_ok=True)
+OUTPUT = Path(__file__).resolve().parents[1] / "docs/assets/ecosystem/phantoms/current"
 
 
-def render(name: str, title: str, phantom) -> None:
-    fig, ax = plt.subplots(figsize=(5.2, 3.0), constrained_layout=True)
+def render(
+    name: str, title: str, phantom: SurfacePhantom, *, limits: tuple[float, float] | None = None
+) -> None:
+    fig, ax = plt.subplots(figsize=(4.4, 3.8), constrained_layout=True)
+    vmin, vmax = limits or (None, None)
     image = ax.imshow(
         phantom.z_data * 1e9,
         origin="lower",
         extent=(0, phantom.x_size_m * 1e6, 0, phantom.y_size_m * 1e6),
         cmap="magma",
         interpolation="nearest",
+        vmin=vmin,
+        vmax=vmax,
     )
     ax.set_title(title)
     ax.set_xlabel("x (µm)")
     ax.set_ylabel("y (µm)")
     colorbar = fig.colorbar(image, ax=ax, shrink=0.82)
     colorbar.set_label("z (nm)")
-    fig.savefig(OUTPUT / f"{name}.png", dpi=140, facecolor="#0b0e13")
+    fig.savefig(OUTPUT / f"{name}.png", dpi=200, facecolor="white")
     plt.close(fig)
 
 
 def main() -> None:
+    OUTPUT.mkdir(parents=True, exist_ok=True)
     shape = (128, 128)
     x_size = y_size = 10e-6
-    render("flat", "Flat surface · height 2 nm", flat_surface(shape, x_size, y_size, 2e-9))
+    render(
+        "flat",
+        "Flat surface · height 2 nm",
+        flat_surface(shape, x_size, y_size, 2e-9),
+        limits=(0.0, 4.0),
+    )
     render(
         "inclined",
         "Inclined plane · known dz/dx and dz/dy",

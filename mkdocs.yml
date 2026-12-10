@@ -89,8 +89,12 @@ nav:
   - Getting started:
       - Overview: getting-started.md
       - Installation: getting-started/installation.md
+      - macOS and Linux setup: getting-started/macos.md
+      - Tutorial index: getting-started/tutorials.md
       - First analysis: getting-started/first-analysis.md
       - Fathom quick start: getting-started/fathom-quick-start.md
+      - Public NID force example: getting-started/nid-review.md
+      - Medir escalones en Fathom: getting-started/escalones-nid-fathom.md
       - Example workflows: ecosystem/workflows/index.md
   - Theory:
       - Overview: theory/index.md
@@ -111,6 +115,7 @@ nav:
       - PDF reader: manual/reader.md
       - Downloads: manual/downloads.md
       - CLI reference: cli.md
+      - Espectroscopía de fuerza: force-spectroscopy.md
   - API: api.md
   - Ecosystem:
       - Overview: ecosystem/index.md

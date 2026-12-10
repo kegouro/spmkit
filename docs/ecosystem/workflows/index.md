@@ -1,12 +1,14 @@
 ---
 title: Ecosystem workflows
-description: Five executable AFM/SPM workflows connecting analysis, synthetic truth, data discovery, external validation, plugins, and Fathom.
+description: Five AFM/SPM workflows connecting analysis, synthetic truth, data discovery, external validation, plugins, and Fathom.
 ---
 
 # Ecosystem workflows
 
 Each tutorial states what evidence it produces and what conclusion remains out
 of reach. Replace example paths with files you are authorized to use.
+
+Find local practice inputs and domain walkthroughs in the [tutorial index](../../getting-started/tutorials.md).
 
 ## Workflow A: analyze an experimental file
 
@@ -28,7 +30,8 @@ spmkit gui scan.nid
 6. Preserve input hash, package version, command/project, parameters and outputs.
 
 **Expected output:** roughness CSV/JSON and optional KPFM CSV/JSON; Fathom
-project/figure/report depending on the selected route.
+project/figure/report depending on the selected route. The CLI writes a run manifest
+with the input hash and analysis parameters beside its tables.
 **Evidence produced:** a reproducible software execution record for this file and configuration.
 **Allowed conclusion:** SPM-Kit produced the named result through the declared path.
 **Not allowed:** the instrument calibration, model or entire format family is physically validated.
@@ -36,7 +39,9 @@ project/figure/report depending on the selected route.
 ## Workflow B: test roughness recovery on known truth
 
 **Components:** Phantoms + Validation + SPM-Kit Core
-**Prerequisite:** editable installs of all three packages in one environment.
+**Prerequisite:** current Phantoms and Validation in one environment, with SPM-Kit
+available on `PATH`. This example uses Phantoms at `09aaee4` (which supports
+`--seed`) and Validation at `89ab513`. [Companion installation](../install.md)
 
 ```bash
 spmkit-phantoms --outdir cases --seed 42
@@ -70,14 +75,15 @@ definition itself has no promoted tolerance and stays `TODO-SCIENTIFIC-DECISION`
 
 ```bash
 spmkit-data-hunter campaign create reader-fixtures \
-  --preset topography force \
-  --source zenodo figshare \
-  --max-runtime 2h \
-  --max-records 0 \
+  --preset topography --preset force \
+  --source zenodo --source figshare \
+  --max-runtime 60s \
+  --max-records 10 \
+  --timeout 10 \
   --output hunt
 spmkit-data-hunter campaign run reader-fixtures --output hunt
 spmkit-data-hunter download plan reader-fixtures --output hunt \
-  --level gold silver bronze --category raw
+  --level gold --level silver --level bronze --category raw
 ```
 
 1. Review candidate relevance, native format, license and redistribution rights.
@@ -87,7 +93,11 @@ spmkit-data-hunter download plan reader-fixtures --output hunt \
 5. Add the smallest lawful fixture and parser assertions.
 6. Document that it is a reader fixture unless a matched scientific reference exists.
 
-**Expected output:** campaign databases/export views, selected raw file and reader inspection record.
+A short campaign can return an empty plan. The runtime budget is checked
+between search steps, and an in-flight request can extend the elapsed time.
+
+**Expected output:** campaign databases/export views. An accepted candidate
+can then provide a raw file and reader inspection record.
 **Evidence produced:** parser/metadata fixture provenance.
 **Allowed conclusion:** the reader handles the demonstrated fixture/variant.
 **Not allowed:** the file validates image/force analysis or may be redistributed without review.

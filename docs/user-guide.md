@@ -1,6 +1,6 @@
 # SPM-Kit &middot; Fathom — Usage Guide
 
-**Source manual `0.1.5.dev0` (Alpha) &mdash; GitHub release `0.1.4` &mdash; PyPI `0.1.2` &mdash; 2026-07-29**
+**Source manual `0.1.5.dev0` (Alpha) &mdash; GitHub release `0.1.4` &mdash; PyPI `0.1.2` &mdash; 2026-12-10**
 
 ---
 
@@ -89,7 +89,7 @@ Level 2 evidence. No general Level 4 or Level 5 claim is made. See
 
 Requirements: **Python &ge; 3.11**.
 
-| Distribution | Version documented on 2026-07-29 | Use when |
+| Distribution | Version documented on 2026-12-10 | Use when |
 |---|---|---|
 | PyPI | `0.1.2` | you need the published package snapshot |
 | GitHub release | `0.1.4` | you need the latest tagged source release |
@@ -132,7 +132,7 @@ include developer, GUI-test, parallel, or pandas extras.
 | `viz` | Publication figures, colormaps | matplotlib, cmcrameri, matplotlib‑scalebar |
 | `gwy` | Gwyddion read/write (`.gwy`) | gwyfile |
 | `hdf5` | HDF5 import/export | h5py |
-| `grains` | Grain/particle detection | scipy |
+| Core | Grain/particle detection | SciPy (included) |
 | `report` | HTML/PDF report generation | Jinja2 + `spmkit[viz]` |
 | `nanosurf` | Optional NSFopen dependency | NSFopen |
 | `afm` | JPK QI, `.ibw`, HDF5, NT‑MDT, etc. | afmformats |
@@ -251,11 +251,17 @@ Every analysis function returns an immutable dataclass (e.g. `RoughnessResult`,
 | `.nhf` | NanoSurf HDF5 | Images | Read | `hdf5` | Experimental generic HDF5 traversal |
 | `.gwy` | Gwyddion | Images | Read + Write | `gwy` | Implemented interoperability; no universal Gwyddion equivalence |
 | `.spm` and detected numbered Nanoscope files | Bruker / Digital Instruments | Images | Read | — | Partial `LEVEL 2`; six demonstrated files; pre-freeze unblinding incident |
-| `.jpk-force`, `.jpk` | JPK | Single force curve | Read | — | Implemented with synthetic fixtures; vendor variants remain scoped |
+| `.jpk-force`, `.jpk` | JPK | Single force curve | Read | — | Direct and ForceScan 2.0 lcd-info profiles with scoped fixtures and public JPK comparisons |
 | JPK tagged TIFF | JPK export | Force data | Read | `jpk` | Experimental content-detected route |
 | `.jpk-qi-data`, `.jpk-force-map`, `.jpk-qi-series` | JPK | Force data | Read | `afm` | Experimental adapter path |
-| `.ibw`, `.h5`, `.tab` | afmformats-supported sources | Force data | Read | `afm` | Experimental adapter path; behavior follows installed afmformats |
+| Supported IBW v5 FP32 little-endian | Asylum / Igor Binary Wave | 2D images | Read | — | Native limited profile with synthetic fixtures |
+| Other supported `.ibw`, `.h5`, `.tab` | afmformats-supported sources | Force data | Read | `afm` | Experimental adapter path; behavior follows installed afmformats |
 | `.npz` | SPM-Kit Phantoms | Images | Read | — | Implemented for declared bundle keys, not generic NumPy archives |
+
+The compact image registry and image CLI cover `.nid`, `.nhf`, `.gwy`
+and SPM-Kit `.npz`. Use `spmkit.core.io.load_any` or Fathom for broader
+routing, including native `.spm`, native IBW v5 and force files.
+[Format maturity and reader selection](FILE_FORMATS.md)
 
 ### 5.1 Maturity vocabulary
 
@@ -339,9 +345,9 @@ spmkit gui --legacy           # legacy 7‑tab application (fallback)
 
 ### 7.2 Workspace layout
 
-- **Top toolbar** — file actions (Open/Save) then perspective buttons.
+- **Top toolbar** — perspective selector and file actions, including Open and Save.
 - **Central area** — the main canvas for the active perspective.
-- **Side docks** — inspector, navigator, pipeline, log panels (perspective‑dependent).
+- **Side panels** — task-specific parameter, result, data or log tabs.
 - **Command palette** — `Ctrl+K`; search or execute any command by name.
 - **Status bar** — progress, errors, workspace state.
 
@@ -357,7 +363,8 @@ spmkit gui --legacy           # legacy 7‑tab application (fallback)
 
 - **Save** (`Ctrl+S`) — persists the open file, pipeline parameters, and active perspective.
 - **Open project** — restores the previous session state.
-- File format: human‑editable YAML (`.spmproj`).
+- File format: human-readable YAML (`.spmproj`). When a stored source SHA-256
+  is present, Fathom checks it against the original acquisition when reopening.
 
 ### 7.5 Reports
 
@@ -470,7 +477,7 @@ for diffusion‑limited regimes.
 |---------|-------------|
 | Curve navigation | `Ctrl+←` / `Ctrl+→` for previous/next curve |
 | Calibration | InvOLS, spring constant (from metadata or manual) |
-| Contact detection | Threshold or rate‑of‑variance (ROV) method |
+| Contact detection | Choose the available method in the active recipe; the array fitting API also provides joint fitting |
 | Contact models | sphere (Hertz), paraboloid (Sneddon), cone (Sneddon), DMT (Hertz + adhesion) |
 | JKR | **Experimental** adhesive contact model |
 | Monte Carlo | Optional uncertainty propagation for E and contact point |
@@ -478,8 +485,10 @@ for diffusion‑limited regimes.
 | Export | Scientific CSV with fit curve, raw data, and units |
 | Pipeline | Reproducible recipe (YAML) for calibration + contact + fit |
 
-**Pipelines** are editable in‑app: every threshold, fit range, and model parameter is
-exposed. The current pipeline can be saved/loaded as a YAML recipe.
+The **Parámetros** panel exposes calibration, fit and uncertainty controls.
+Inspect highlighted samples and physical units before interpreting a fit.
+The workspace supports zoom, mouse reference measurements, axis styling and
+current-view SVG/PNG export.
 
 ### SMFS (`smfs`)
 **Purpose:** Single‑molecule force spectroscopy — detect rupture events on retraction
@@ -558,6 +567,16 @@ fluid damping, or real cantilever geometry.
 
 ## 8. End‑to‑end workflows
 
+Use the [tutorial index](getting-started/tutorials.md) to choose inputs and
+prerequisites. The [first analysis](getting-started/first-analysis.md)
+contains an offline CLI exercise and an external AFM acquisition. For the
+new NID workflows, see [adhesion review and indexed exports](getting-started/nid-review.md),
+[manual annotations](getting-started/escalones-nid-fathom.md) and
+[automatic windows](getting-started/fathom-quick-start.md#force-map-windows).
+The operator decisions, source checksums and statuses accompany the relevant
+exports. For a JPK file with local coordinate reversals, the
+[acquisition-path example](getting-started/tutorials.md) covers signed work.
+
 ### 8.1 Topography leveling and roughness
 
 **Goal:** Compute ISO 25178 areal roughness parameters from a scanned image.
@@ -579,9 +598,10 @@ noise = np.random.normal(0, 1e-8, (256, 256))
 topo = noise  # flat surface with Gaussian noise; Sq ≈ 1e-8 m
 ```
 
-**Interpretation:** Sa is the arithmetic mean height; Sq is the RMS. Sz = Sp + Sv.
-Ssk < 0 indicates valleys dominate; Ssk > 0 indicates peaks dominate. Sku > 3
-indicates spiky surface; Sku < 3 indicates bumpy surface.
+**Interpretation:** Sa is the mean absolute centred height and Sq is its RMS.
+SPM-Kit stores the deepest valley as a negative Sv, so Sz = Sp + |Sv|.
+Ssk describes asymmetry of the height distribution. Sku is the normalized fourth
+moment. Compare these descriptors across consistent preprocessing and scan sizes.
 
 **Caveats:** Roughness depends on scan size, pixel density, and leveling method.
 Always report these alongside roughness values.
@@ -590,27 +610,25 @@ Always report these alongside roughness values.
 
 **Goal:** Fit a Hertz/DMT model to a single force‑distance curve and extract Young's modulus.
 
+With the representative public PAAm file from the
+[JPK reader walkthrough](getting-started/tutorials.md), run:
+
 ```bash
-spmkit forcecurve sample.jpk-force --model dmt --tip-radius 2e-8
-```
-**Output** *(illustrative values; actual results depend on input data)***:**
-
-```
-          Force Curve Fit · curve 0 · dmt
-┌───────────────────────┬───────────────────────┐
-│ Parameter             │ Value                 │
-├───────────────────────┼───────────────────────┤
-│ Young's Modulus       │ 4.50 ± 0.08 MPa       │
-│ R²                    │ 0.99921               │
-│ Contact Point         │ 12.45 nm              │
-│ Adhesion              │ 3.21 nN               │
-│ RMSE                  │ 1.234e-11 N           │
-│ Points Fitted         │ 214                   │
-└───────────────────────┴───────────────────────┘
+spmkit forcecurve PAAm_Stiff_ROI6_force-save-2019.10.25-11.18.07.055.jpk-force \
+  --model dmt --tip-radius 5e-6
 ```
 
-**GUI path:** Open file → Force Curve perspective → set model in Pipeline panel → inspect fit
-on canvas → Export Curve CSV.
+This example reports a Young's modulus estimate of about 0.1391 kPa with
+R² ≈ 0.3001, adhesion ≈ 0.151 nN and dissipation ≈ 39.2 fJ in the
+development build. The low R² and the sensitivity to the coordinate and
+model make this fit unsuitable for reporting a material modulus.
+See [the PAAm comparisons](validation/force-steps-public/README.md)
+for how coordinate choice changed matched-input fits.
+
+In Fathom open **Curva de fuerza**, select parameters on the right, inspect
+the fit and residuals, and use **Exportar curva…** for the selected curve.
+The separate `nanomech` route for compatible NID spectroscopy channels
+also reports contact position, RMSE and fitted points in its terminal table.
 
 **Models:** `sphere` (Hertz), `paraboloid` (Sneddon paraboloid), `cone` (Sneddon cone),
 `dmt` (Derjaguin‑Muller‑Toporov, Hertz + constant adhesion offset).
@@ -619,9 +637,9 @@ on canvas → Export Curve CSV.
 
 | Parameter | Typical range | Notes |
 |-----------|--------------|-------|
-| `--tip-radius` | 1–100 nm | Nominal tip radius from manufacturer or blind‑tip reconstruction |
-| `--model` | sphere/dmt/paraboloid/cone | dmt is most common for soft samples |
-| `--contact-method` | threshold/rov | `rov` is more robust to noise |
+| `--tip-radius` | Metres | Radius for the spherical/paraboloid or DMT model, from the documented probe |
+| `--model` | sphere/dmt/paraboloid/cone | Choose from the probe geometry and material assumptions |
+| Contact selection | Recipe or GUI setting | `forcecurve` does not expose a `--contact-method` option. `nanomech` accepts `threshold` or `rov`. |
 
 **Caveats:** Modulus values depend on tip radius (uncertain), contact model choice, and
 calibration accuracy. Always report the tip radius, model, and fitting range. The JKR
@@ -632,21 +650,23 @@ model (`spmkit jkr`) is **experimental** — not validated against an independen
 **Goal:** Process all curves in a force‑volume grid and generate property maps.
 
 ```bash
-spmkit forcemap sample.nid --model dmt --fast --figure maps.png
+spmkit forcemap sample.nid --model dmt --pipeline --figure maps.png
 ```
 
 **Output:** Maps of Young's modulus, adhesion, contact point, and R&sup2; — one 2D
 image per property, plus a histogram.
 
 **Fast vs Pipeline:** The `--fast` flag (default) uses vectorised computation; works
-for uniform‑length curves. For variable‑length curves (QI data), use `--pipeline`.
+for uniform-length approach branches. Use `--pipeline` for variable lengths,
+including the public NID fixture. If measured separation is missing, verify
+the axis used by the recipe before interpreting any fitted modulus.
 
-**Parallel:** Add `--parallel` for multi‑core processing. Requires the `parallel` extra.
+**Parallel:** Add `--parallel` to `--pipeline` for multi-core processing. Requires the `parallel` extra.
 
 **Export everything:**
 
 ```bash
-spmkit forceexport sample.nid -o ./results
+spmkit forceexport uniform-length-map.nid -o ./results
 ```
 
 Creates `results/` containing CSV maps, per‑curve table, summary statistics, and
@@ -656,18 +676,28 @@ an HTML + PDF report.
 
 **Goal:** Determine cantilever spring constant and resonance parameters.
 
-**CLI path:**
-```bash
-# Process individual thermal spectrum (via Python API)
-python -c "
-from spmkit.core.analysis.mechanics import thermal_spring_constant
-from spmkit.core.analysis.resonance import load_evaporation_series
-# Load a series of thermal spectra
-series = load_evaporation_series(sorted(Path('./tuning/').glob('*.nid')), spring_constant=0.3)
-print(f'f0 = {series.bare_frequency:.1f} Hz')
-print(f'k = {series.spring_constant:.3f} N/m')
-"
+Run a deterministic fit with a synthetic calibrated amplitude spectrum.
+The generating resonance is 72.8 kHz, with Q = 106. The one-sided ASD is in
+m/√Hz. Integrating ASD² over the declared band gives the variance in m².
+
+```python
+import numpy as np
+from spmkit.core.analysis.calibration import spring_constant_thermal
+from spmkit.core.analysis.resonance import fit_sho
+
+frequency = np.linspace(30000, 120000, 2000)
+ratio = frequency / 72800
+asd = 1e-12 / np.sqrt((1 - ratio**2)**2 + (ratio / 106)**2)
+peak = fit_sho(frequency, asd)
+variance = float(np.trapezoid(asd**2, frequency))
+stiffness = spring_constant_thermal(variance, temperature=293.15, correction_factor=0.817)
+print(f"f₀ = {peak.f0:.1f} Hz, Q = {peak.q_factor:.1f}, k = {stiffness:.3g} N/m")
 ```
+
+For a measured NanoSurf tuning file use
+`extract_thermal(load("tune.nid"))` from `spmkit.core.analysis.resonance`
+and check the calibration and units before integrating. Use
+`load_evaporation_series` for several files with acquisition timestamps.
 
 **GUI path:** Open the first file of a tuning series → Thermal Tune perspective
 (`resonance`) → inspect SHO fit and derived parameters.
@@ -785,7 +815,8 @@ spmkit analyze FILE [-o DIR] [-c CHANNEL] [--cpd-channel CH] [--level L] [--tip-
 ```
 
 **Output:** `DIR/FILE_roughness.csv`, `DIR/FILE_roughness.json`, and KPFM equivalents
-if a CPD channel is present.
+if a CPD channel is present. `DIR/FILE_run_manifest.json` records input identity,
+software versions, parameters and warnings.
 
 ### 9.6 `spmkit nanomech` — Single curve fit
 
@@ -829,7 +860,7 @@ spmkit figure FILE [-c CHANNEL] [-o PATH] [--colormap CMAP] [--title T]
 | Option | Default | Notes |
 |--------|---------|-------|
 | `--output`, `-o` | `figure.png` | `.png`, `.svg`, or `.pdf` |
-| `--colormap` | `batlow` | Any Crameri colormap or `gold` |
+| `--colormap` | `gold` | Any Crameri colormap or `gold` |
 
 ### 9.11 `spmkit convert` — Format conversion
 
@@ -862,7 +893,7 @@ spmkit gui [FILE] [--legacy]
 spmkit workspace [FILE]
 ```
 
-Alternative force‑spectroscopy workspace (redesign). Requires `gui`.
+Launches the current Fathom workspace with optional acquisition. Requires `gui`.
 
 ### 9.15 `spmkit forcecurve` — Force curve fit
 
@@ -904,6 +935,26 @@ spmkit jkr FILE [--curve N] [--tip-radius R] [--poisson V]
 
 **&#x26a0;&#xfe0f; Experimental.** Not validated against an independent reference.
 Do not use for publishable results without re‑validation.
+
+### 9.21 `spmkit profile` — Extract a line profile
+
+```bash
+spmkit profile FILE --x0 5 --y0 10 --x1 45 --y1 32 --n 80 -o profile.csv
+```
+
+Endpoints are zero-based pixel coordinates. The CLI writes physical distances
+and heights for the selected channel and preprocessing.
+
+### 9.22 `spmkit force-steps` — Measure annotated step candidates
+
+```bash
+spmkit force-steps annotations.csv > steps.jsonl
+```
+
+One JSON object is written per annotation. Keep source identity, branch, cycle,
+window, signed amplitude, residuals, boundary sensitivity and rejected rows.
+The command returns exit code 1 if it rejects a row.
+[Reproducible NID exercise](getting-started/nid-review.md)
 
 ---
 
@@ -963,6 +1014,7 @@ from spmkit.core.analysis import roughness
 result = roughness.statistics(flat)
 print(result.Sa, result.Sq, result.Sz, result.Ssk, result.Sku)
 d = result.to_dict()
+roughness_result = result
 ```
 
 ### 10.6 KPFM
@@ -976,25 +1028,44 @@ print(result.mean, result.work_function)
 
 ### 10.7 Force spectroscopy
 
-```python
-from spmkit.core.analysis.mechanics import fit_hertz
-from spmkit.core.io.forceload import load_nid_force
+Load the calibrated JPK example from the
+[tutorial index](getting-started/tutorials.md). Use the actual tip radius
+for your own sample. Keep the low R² and coordinate caveats in §8.2.
 
-volume = load_nid_force("sample.nid")
-curve = volume.curves[0]
-result = fit_hertz(curve, tip_radius=10e-9, model="dmt")
-print(result.young_modulus, result.r_squared, result.adhesion)
+```python
+from spmkit.core.analysis.forcecurve import fit_force_curve
+from spmkit.core.io import load_force
+
+file = "PAAm_Stiff_ROI6_force-save-2019.10.25-11.18.07.055.jpk-force"
+volume = load_force(file)
+curve = volume.curve(0)
+segment = curve.extend
+assert segment is not None
+fit = fit_force_curve(
+    segment.require_separation(), segment.require_force(), tip_radius=5e-6, model="dmt"
+)
+print(fit.young_modulus, fit.r_squared, fit.adhesion)
 ```
 
-### 10.8 Force‑volume maps
+### 10.8 Force-volume maps
 
 ```python
 from spmkit.core.analysis.forcevolume import analyze_volume
+from spmkit.core.pipeline import Recipe, Step
 
-result = analyze_volume(volume, model="dmt", parallel=True)
+recipe = Recipe(steps=(
+    Step(op="calibrate"),
+    Step(op="find_contact_point"),
+    Step(op="fit_elasticity", params={"model": "dmt", "tip_radius": 5e-6}),
+))
+result = analyze_volume(volume, recipe)
 print(result.stats("young_modulus"))
-emap = result.maps["young_modulus"]  # 2D ndarray
+emap = result.maps["young_modulus"]  # pascals, shape volume.grid_shape
 ```
+
+Load a compatible force volume for a larger map. This JPK file contains a
+single curve so the result is 1 × 1. Use `parallel=True` with the optional
+parallel dependency for supported inputs.
 
 ### 10.9 Spectral
 
@@ -1041,7 +1112,7 @@ from spmkit.core.pipeline import Recipe, Step, run
 recipe = Recipe(steps=(
     Step(op="calibrate"),
     Step(op="find_contact_point"),
-    Step(op="fit_elasticity", params={"model": "dmt", "tip_radius": 2e-8}),
+    Step(op="fit_elasticity", params={"model": "dmt", "tip_radius": 5e-6}),
 ))
 _, ctx = run(recipe, curve)
 print(ctx["young_modulus"], ctx["r_squared"])
@@ -1089,21 +1160,25 @@ All shortcuts use `Ctrl` (macOS: `⌘` is mapped to `Ctrl` by Qt).
 
 ### 12.2 Units
 
-All physical channels are stored in SI units (metres, Newtons, Volts, degrees).
-Exported CSV/JSON files include unit annotations. `SPMChannel.unit` is always
-present and should be checked before comparing values.
+Check `SPMChannel.unit` before combining measurements. The spatial lateral
+ranges are in metres, but channel values follow their declared unit. For
+example, the NPZ interchange can carry heights in nm. Force analysis expects
+N and m for its calibrated numerical inputs. A file can contain unitless
+signals or missing unit metadata. Some exports annotate units in a header,
+companion record or separately documented schema.
 
 ### 12.3 NaN behaviour
 
 - Blank/unfitted regions in force‑volume maps are stored as NaN.
-- Exported CSVs use empty cells for NaN (not the string "nan").
-- Analysis functions propagate NaN to output; missing data is never silently
-  filled with zeros.
+- Map CSVs written with `numpy.savetxt` can contain `nan`. Exports with an
+  explicit missing-value schema can use blank cells instead.
+- Individual analysis functions define their missing-data policy. For example,
+  areal roughness uses finite points. Check the named operation's contract.
 
 ### 12.4 Provenance
 
 - `SPMData.source_path` records the original file path.
-- `SPMData.metadata` preserves all instrument parameters from the file header.
+- `SPMData.metadata` preserves format-specific metadata exposed by its reader.
 - `.nid` files can be audited against their declared header and binary layout with
   `spmkit verify`.
 - YAML recipes capture the exact pipeline parameters used.
@@ -1470,14 +1545,14 @@ spmkit gui --legacy
 | `viz` | Publication figures, Crameri colormaps |
 | `gwy` | Gwyddion `.gwy` read/write |
 | `hdf5` | HDF5 import/export |
-| `grains` | Grain detection |
+| Core | Grain detection through SciPy |
 | `report` | HTML/PDF reports |
 | `nanosurf` | Optional NSFopen dependency |
 | `afm` | Long‑tail format readers (afmformats) |
 | `jpk` | JPK TIFF force curves |
 | `parallel` | Multi‑core force‑volume processing |
 | `pandas` | DataFrame export |
-| `all` | Reader, GUI, visualization, report, grain, HDF5, and GWY extras declared by the package |
+| `all` | Reader, GUI, visualization, report, HDF5, and GWY extras declared by the package |
 | `dev` | Developer tools |
 | `test-gui` | GUI test runner |
 | `docs` | Documentation builder |
@@ -1486,21 +1561,22 @@ spmkit gui --legacy
 
 | Command | Category | Input |
 |---------|----------|-------|
-| `info` | Inspection | `.nid`, `.nhf` |
-| `roughness` | Image analysis | `.nid`, `.nhf`, `.gwy` |
-| `profile` | Profile extraction | `.nid`, `.nhf`, `.gwy` |
-| `psd` | Spectral | `.nid`, `.nhf`, `.gwy` |
-| `analyze` | Pipeline | `.nid`, `.nhf`, `.gwy` |
+| `info` | Inspection | Compact image registry |
+| `roughness` | Image analysis | Compact image registry |
+| `profile` | Profile extraction | Compact image registry |
+| `psd` | Spectral | Compact image registry |
+| `analyze` | Pipeline | Compact image registry |
 | `nanomech` | Force | `.nid` (spectroscopy) |
-| `grains` | Image | `.nid`, `.nhf`, `.gwy` |
+| `grains` | Image | Compact image registry |
 | `batch` | Batch | Folder of SPM files |
 | `evaporation` | Resonance | Folder of `.nid` tuning files |
-| `figure` | Figure | `.nid`, `.nhf`, `.gwy` |
-| `convert` | Format | `.nid` |
+| `figure` | Figure | Compact image registry |
+| `convert` | Format | Compact image registry |
 | `verify` | Audit | `.nid` |
 | `gui` | GUI | — (optional file) |
-| `workspace` | GUI | Force‑curve file |
-| `forcecurve` | Force | `.jpk-force`, `.nid` |
+| `workspace` | GUI | — (optional file) |
+| `forcecurve` | Force | `.jpk-force`, `.nid` and supported force adapters |
+| `force-steps` | Force signal | CSV of source, curve, branch, cycle, boundary and window |
 | `forcemap` | Force | `.nid` (force‑volume) |
 | `forcereport` | Force | `.nid` (force‑volume) |
 | `forceexport` | Force | `.nid` (force‑volume) |

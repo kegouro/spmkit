@@ -69,15 +69,14 @@ intended executable is first on `PATH`.
 | `gui` | Fathom workspace |
 | `hdf5` | HDF5 support |
 | `gwy` | Gwyddion `.gwy` support |
-| `nanosurf` | optional `.nhf` reader dependency |
+| `nanosurf` | optional NSFopen for separate Nanosurf comparison |
 | `afm` | `afmformats` adapter |
 | `jpk` | JPK TIFF support |
-| `grains` | SciPy grain analysis |
 | `parallel` | joblib force-volume backend |
 | `pandas` | DataFrame exports |
 | `viz` | scientific figures |
 | `report` | report dependencies |
-| `all` | all runtime extras |
+| `all` | Bundle of reader, visualization, report and GUI extras |
 
 ## Verification boundaries
 

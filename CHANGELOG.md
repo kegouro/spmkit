@@ -16,6 +16,13 @@ el versionado es [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Documentación
+- Actualizadas las rutas de instalación, formatos y CLI, y las guías de imagen,
+  fuerza y Fathom. Añadidos ejemplos de AFM y NID con datos públicos, capturas del
+  workspace actual y un índice para tutoriales y comparaciones externas.
+- Reconstruida la guía PDF con las rutas actuales de fuerza y su inventario de
+  comandos. Se conservan las capturas históricas.
+
 ### Changed
 - Sincronizada la metadata de desarrollo en `0.1.5.dev0`; la cita conserva la última release publicada.
 

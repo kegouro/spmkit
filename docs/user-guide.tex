@@ -87,7 +87,7 @@
 {\Huge\bfseries SPM-Kit {\textperiodcentered} Fathom}\\[0.4cm]
 {\LARGE Usage Guide}\\[1.5cm]
 {\large Source manual \texttt{0.1.5.dev0} \,(Alpha)}\\[0.3cm]
-{\large 2026-07-29}\\[0.3cm]
+{\large 2026-12-10}\\[0.3cm]
 {\large GitHub release \texttt{0.1.4} {\textperiodcentered} PyPI \texttt{0.1.2}}\\[2cm]
 
 {\normalsize
@@ -221,7 +221,7 @@ gui    & Fathom desktop workspace & PyQt6, pyqtgraph, matplotlib \\
 viz    & Publication figures, colormaps & matplotlib, cmcrameri, scalebar \\
 gwy    & Gwyddion .gwy read/write & gwyfile \\
 hdf5   & HDF5 import/export & h5py \\
-grains & Grain/particle detection & scipy \\
+\textnormal{Core} & Grain/particle detection & SciPy (included) \\
 report & HTML/PDF reports & Jinja2 + spmkit[viz] \\
 nanosurf & Optional NSFopen dependency & NSFopen \\
 afm    & JPK QI, .ibw, HDF5, NT-MDT & afmformats \\
@@ -231,7 +231,7 @@ pandas & DataFrame export & pandas \\
 dev    & Lint, test, type-check & pytest, ruff, mypy, black \\
 test-gui & GUI test runner & pytest-qt \\
 docs   & Documentation build & mkdocs-material \\
-all    & Reader, GUI, visualization, report, grain, HDF5 and GWY extras & --- \\
+all    & Reader, GUI, visualization, report, HDF5 and GWY extras & --- \\
 \bottomrule
 \end{longtable}
 
@@ -312,9 +312,10 @@ Extension & Source & Type & Access & Status \\
 .nhf & NanoSurf HDF5 & Images & Read & Experimental; hdf5 extra \\
 .gwy & Gwyddion & Images & R/W & Implemented; gwy extra \\
 .spm/.00N & Bruker / DI & Images & Read & \textbf{Partial LEVEL 2} \\
-.jpk-force/.jpk & JPK & Single curve & Read & Implemented, scoped \\
+.jpk-force/.jpk & JPK & Single curve & Read & Direct and ForceScan 2.0 profiles \\
 tagged TIFF & JPK export & Force data & Read & Experimental; jpk extra \\
 .jpk-qi-data/map/series & JPK & Force data & Read & afmformats adapter \\
+.ibw v5 (supported profile) & Asylum / Igor & 2D images & Read & Native limited FP32 little-endian \\
 .ibw/.h5/.tab & Adapter sources & Force data & Read & afmformats adapter \\
 .npz & SPM-Kit Phantoms & Images & Read & Declared bundle only \\
 \bottomrule
@@ -391,7 +392,8 @@ If a file contains both, Fathom asks which to open.
 
 \subsection{Projects (.spmproj)}
 \texttt{Ctrl+S} saves the open file, pipeline parameters, and active perspective as a
-human-editable YAML file.
+human-readable YAML file. For projects with a stored SHA-256, reopening checks
+the acquisition against the stored identity.
 
 \subsection{Appearance}
 \begin{itemize}[nosep]
@@ -517,6 +519,20 @@ Creates property maps (modulus, adhesion, contact point, R\textsuperscript{2}), 
 Use \texttt{--pipeline} for variable-length curves (QI data),
 \texttt{--parallel} for multi-core, \texttt{--backend gpu} for GPU (requires CuPy).
 
+
+\subsection{Public NID force review}
+
+Open the bundled \texttt{spectroscopy.nid} NSFopen example in Fathom as a map
+of curves. The supported reader preserves the acquired branch lengths and
+calibrated sensor height and force. The acquisition has 100 curves in an
+inferred 10 by 10 grid. In Force Curve choose \emph{Adhesi\'on del mapa} to
+inspect approach and retract, the retract minimum, and the tail reference.
+The example's first curve has a pull-off magnitude of about 189.35\,nN and
+is flagged against tail noise. Review the warnings and retain the selection
+and source checksum. Exports include per-curve figures and an index.
+The \href{https://kegouro.github.io/spmkit/getting-started/nid-review/}{online
+NID walkthrough} includes the example, annotation CSV and figure provenance.
+
 \subsection{Thermal tune}
 Load a thermal spectrum in the Thermal Tune perspective or use:
 \begin{lstlisting}[language=bash]
@@ -552,16 +568,17 @@ spmkit figure scan.nid -o topo.png --colormap batlow  # figure export
 % ===========================================================
 \section{Command-line reference}
 
-19 commands are registered in the Typer application.
+21 commands are registered in the Typer application.
 
 \begin{longtable}{@{}>{\ttfamily}l p{8.5cm}@{}}
 \toprule
 Command & Description \\
 \midrule
 info & Show file metadata and channels \\
+profile & Sample a line segment between two pixel coordinates \\
 roughness & ISO 25178 parameters (Sa, Sq, Sz, Ssk, Sku) \\
 psd & Spectral: fractal dimension, Hurst, correlation length \\
-analyze & Full pipeline: roughness + KPFM $\rightarrow$ CSV + JSON \\
+analyze & Roughness and optional KPFM with a run manifest \\
 nanomech & Force-curve fit (Hertz/DMT/Sneddon) $\rightarrow$ Young's modulus \\
 grains & Grain/particle detection and size statistics \\
 batch & Process folder $\rightarrow$ summary CSV \\
@@ -570,7 +587,8 @@ figure & Publication figure: PNG/SVG/PDF with scale bar \\
 convert & Format conversion (.nid $\rightarrow$ .gwy / .h5) \\
 verify & Up to 8 structural/numeric .nid checks \\
 gui & Launch Fathom (or legacy with --legacy) \\
-workspace & Force-curve workspace (redesign) \\
+workspace & Open the current Fathom workspace \\
+force-steps & Measure annotated force-step candidates and write JSONL \\
 forcecurve & Fit single force curve (JPK/NanoSurf) \\
 forcemap & Force-volume $\rightarrow$ property maps \\
 forcereport & Force-volume report (HTML/LaTeX/PDF) \\
@@ -579,6 +597,18 @@ fbatch & Batch force processing $\rightarrow$ CSV \\
 jkr & \textbf{[Experimental]} JKR adhesive contact fit \\
 \bottomrule
 \end{longtable}
+
+\subsection{Force-step annotations and image manifests}
+
+\texttt{spmkit force-steps annotations.csv} reads source, curve, branch, cycle,
+boundary and window columns. Indexes start at zero. The result is one JSON
+record per annotation, including rejected rows, and uses N and m. The
+boundary is the first sample after the candidate. A local force difference
+supports signal inspection. Calibration and experimental controls determine
+whether it has a physical interpretation.
+
+\texttt{spmkit analyze} saves an execution manifest beside image results.
+Record the source SHA-256 along with the channel, direction and preprocessing.
 
 \subsection{Common options}
 \begin{itemize}[nosep]
@@ -628,11 +658,16 @@ grains_result = grains.detect(flat, min_size=4)
 \subsection{Force spectroscopy}
 
 \begin{lstlisting}[language=bash]
-from spmkit.core.io.forceload import load_nid_force
-from spmkit.core.analysis.mechanics import fit_hertz
+from spmkit.core.io import load_force
+from spmkit.core.analysis.forcecurve import fit_force_curve
 
-volume = load_nid_force("sample.nid")
-result = fit_hertz(volume.curves[0], tip_radius=10e-9, model="dmt")
+volume = load_force("curve.jpk-force")
+segment = volume.curve(0).extend
+assert segment is not None
+result = fit_force_curve(
+    segment.require_separation(), segment.require_force(),
+    tip_radius=5e-6, model="dmt",
+)
 print(result.young_modulus, result.r_squared)
 \end{lstlisting}
 
@@ -1028,6 +1063,7 @@ Extension & Source & Type & Access & Status \\
 .spm/.00N & Bruker/Nanoscope & Images & Read & \textbf{Partial LEVEL 2} \\
 .jpk-force/.jpk & JPK & Single curve & Read & Implemented, scoped \\
 JPK tagged TIFF & JPK & Force data & Read & Experimental \\
+.ibw v5 (supported) & Asylum / Igor & 2D images & Read & Native limited \\
 .ibw/.h5/.tab & Adapter sources & Force data & Read & Experimental \\
 .npz & Phantoms & Images & Read & Declared bundle \\
 \bottomrule

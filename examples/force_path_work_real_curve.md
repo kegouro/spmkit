@@ -9,6 +9,19 @@ This example runs the full public pipeline on one representative real curve
 (~30 lines): load, calibrate, separate, prepare, inspect coordinate-path
 diagnostics and compute acquisition-path work with signed contributions.
 
+## Prerequisites and input
+
+Install SPM-Kit from the current source checkout (`python -m pip install -e .`).
+Download the [representative .jpk-force file](https://ndownloader.figshare.com/files/21113457)
+from the [versioned Figshare deposit](https://doi.org/10.6084/m9.figshare.11637675.v3).
+Run the examples together in a Python session in the input directory.
+Use the normal Core install for this ZIP-based JPK profile.
+
+Expected SHA-256:
+`3403e33ef3647a0241a9138bd4bde4266bb4ad0724545194b02dd5d745a336eb`.
+The [dataset manifest](../tests/validation/fixtures/jpk_forcescan2/paam_dataset_manifest.json)
+records the full ten-file set.
+
 ## 1. Load, calibrate and separate
 
 ```python

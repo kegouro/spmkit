@@ -1,20 +1,20 @@
 # Medir escalones en curvas de fuerza NID con Fathom
 
-Guía para el workspace de SPM-Kit con la corrección de longitudes NID de la revisión `2a425fc`. La interfaz permite localizar y anotar candidatos por muestra. La medición que corrige la pendiente local se ejecuta con `spmkit force-steps`. Ambas operaciones se hacen en el PC del laboratorio.
+Guía para el workspace de SPM-Kit con la corrección de longitudes NID introducida en `2a425fc` y presente en la rama de desarrollo. La interfaz permite localizar y anotar candidatos por muestra. La medición que corrige la pendiente local se ejecuta con `spmkit force-steps`. Ambas operaciones se hacen en el PC del laboratorio.
 
 ## 1. Preparar la sesión
 
 - Conserva los NID originales y trabaja en una carpeta local autorizada. Guarda proyecto, figuras, tablas y notas en una carpeta de resultados. Los archivos exportados pueden incluir el nombre o la ruta local de la fuente.
 - Pide al laboratorio la correspondencia archivo–muestra–control, el cantiléver, su constante de resorte en N/m, la sensibilidad inversa de la palanca óptica (InVOLS) en nm/V y sus incertidumbres, si se conocen. Anota la fecha de calibración, velocidad de rampa, frecuencia de muestreo, filtros de adquisición y cualquier cambio entre archivos.
 - Acuerda qué ramas, curvas y región física revisarás. Lleva un listado de todas las curvas revisadas, también las que no tienen candidatos y las excluidas con su motivo.
-- Para ensayar, el repositorio incluye `tests/validation/fixtures/force_foundation/spectroscopy.nid`. Sirve para aprender los controles y verificar la lectura. Los índices de ejemplo que aparecen abajo son ilustrativos.
+- Para ensayar, el repositorio incluye `tests/validation/fixtures/force_foundation/spectroscopy.nid`. Sirve para aprender los controles y verificar la lectura. Los índices de ejemplo que aparecen abajo son ilustrativos. El [ejercicio con el NID público](nid-review.md) incluye una tabla reproducible y un gráfico.
 
 ## 2. Abrir la adquisición y comprobar los ejes
 
 1. Abre Fathom con la instalación que contiene la corrección. El comando `spmkit workspace` abre directamente la interfaz descrita aquí.
 2. Pulsa **Abrir…** o arrastra el NID a la ventana. Si aparece **Abrir como…**, elige **Mapa de curvas**. Se abre **Curva de fuerza**. Comprueba que el nombre del archivo y el total de curvas coinciden con el experimento.
-3. En **Pipeline → Calibración**, deja **InVOLS** y **k resorte** en **0** para usar los metadatos del archivo. En el perfil NID de fuerza admitido, el canal de fuerza ya viene escalado. Contrasta la calibración con el registro del laboratorio. Evita estimar InVOLS con **Calcular** sobre la propia liquid marble. Si el lector rechaza la unidad o la escala, guarda el mensaje y acláralo con quien adquirió el archivo antes de cuantificar.
-4. En **Pipeline → Ajuste**, usa **Suavizado = 0 pts** para la primera revisión. En el gráfico elige **Separación** y deja desmarcada **Ventana de ajuste**. Lee el título efectivo del eje X. **Altura** corresponde al sensor Z, **Separación** corresponde al eje de separación seleccionado por el programa y **Altura / Separación** indica que las ramas usan ejes distintos. Para cuantificar un escalón de fuerza, el eje Y debe indicar **Fuerza**. Una amplitud en voltios o una deflexión en nm requeriría otra conversión.
+3. En **Parámetros → Calibración**, deja **InVOLS** y **k resorte** en **0** para usar los metadatos del archivo. En el perfil NID de fuerza admitido, el canal de fuerza ya viene escalado. Contrasta la calibración con el registro del laboratorio. Evita estimar InVOLS con **Calcular** sobre la propia liquid marble. Si el lector rechaza la unidad o la escala, guarda el mensaje y acláralo con quien adquirió el archivo antes de cuantificar.
+4. En **Parámetros → Ajuste**, usa **Suavizado = 0 pts** para la primera revisión. En el gráfico elige **Separación** y deja desmarcada **Ventana de ajuste**. Lee el título efectivo del eje X. **Altura** corresponde al sensor Z, **Separación** corresponde al eje de separación seleccionado por el programa y **Altura / Separación** indica que las ramas usan ejes distintos. Para cuantificar un escalón de fuerza, el eje Y debe indicar **Fuerza**. Una amplitud en voltios o una deflexión en nm requeriría otra conversión.
 5. Usa el deslizador **Curva del volumen** para recorrer la adquisición. El contador empieza en 1. Para el archivo de anotaciones, la curva visible **2 / 100** tiene índice **1**.
 
 ## 3. Marcar un escalón con el ratón

@@ -142,7 +142,7 @@ analyzer, and Validation records reference independence campaign by campaign.
   <a href="ecosystem/validation/">Inspect campaign evidence</a>
 </div>
 
-## Start with the task, not the repository
+## Choose a workflow
 
 | I need to… | Start here |
 |---|---|
@@ -154,6 +154,9 @@ analyzer, and Validation records reference independence campaign by campaign.
 | Find a public native-format fixture | [Data Hunter](ecosystem/data-hunter.md) |
 | Audit the evidence behind a claim | [Scientific evidence](scientific-status.md) |
 | Add a reader or scientific capability | [Extending SPM-Kit](extending.md) |
+
+See the [tutorial progression](getting-started/tutorials.md) for worked image,
+force, resonance, and reproducibility workflows.
 
 ## Install without ambiguity
 

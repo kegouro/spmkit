@@ -1,8 +1,11 @@
 """Lectura de formatos SPM.
 
-``load`` devuelve un ``SPMData`` (imágenes). Las **curvas de fuerza** son un dominio
-distinto (``ForceCurve``): se leen con ``load_jpk_force`` (y, más adelante, un
-dispatcher ``load_force`` por extensión).
+``load`` devuelve un ``SPMData`` y usa el registro compacto de imagen
+(``.nid``, ``.nhf``, ``.gwy`` y los paquetes ``.npz`` de SPM-Kit).
+Para las rutas ampliadas o un archivo que contiene imagen y fuerza, consulta
+``inspect_any`` y selecciona ``kind`` en ``load_any``. La carga devuelve
+``(datos, kind)``, con ``SPMData`` para imagen o ``ForceVolume`` para fuerza.
+``load_force`` es el acceso directo a los formatos nativos de fuerza.
 """
 
 from spmkit.core.io.forceload import load_force, supported_force_extensions

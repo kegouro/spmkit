@@ -10,10 +10,11 @@ that dependency coverage is not mistaken for a native implementation.
 | `.nhf` | NanoSurf HDF5 | Yes | No | Yes | No | `core/io/nhf.py` | `h5py` via `spmkit[hdf5]` | Experimental | Dataset layout varies; no broad public corpus |
 | `.gwy` | Gwyddion | Yes | No | Yes | Yes | `core/io/gwy.py` | `gwyfile` via `spmkit[gwy]` | Implemented interoperability | Not a claim of feature parity or universal equivalence with Gwyddion |
 | `.spm`; Nanoscope magic in numbered files | Bruker / Digital Instruments | Yes | No | Yes | No | `core/io/bruker_spm.py` | None | Partial; six demonstrated Nanoscope III files | Only demonstrated header/pixel variants; `.00N` family not broadly assessed |
-| `.jpk-force`, `.jpk` | JPK | No | Single curve | Yes | No | `core/io/jpk.py` | None | Two profiles: direct scaling (legacy) and ForceScan 2.0 `lcd-info` indirection; synthetic fixtures + 10 real CC0 files (figshare 11637675.v3, campaign green); see `examples/jpk_forcescan2_reader_golden_path.md` | Other JPK metadata layouts (XML-era variants beyond the demonstrated set) unassessed; time not reconstructed |
+| `.jpk-force`, `.jpk` | JPK | No | Single curve | Yes | No | `core/io/jpk.py` | None | Two profiles: direct scaling (legacy) and ForceScan 2.0 `lcd-info` indirection; synthetic fixtures + 10 real CC0 files (figshare 11637675.v3, campaign green); [reader walkthrough](https://github.com/kegouro/spmkit/blob/main/examples/jpk_forcescan2_reader_golden_path.md) | Other JPK metadata layouts (XML-era variants beyond the demonstrated set) unassessed; time not reconstructed |
 | TIFF detected by JPK private tags | JPK export | No | Yes | Yes | No | `core/io/jpk_tiff.py` | `tifffile` via `spmkit[jpk]` | Experimental, content detected | Generic TIFF is not treated as JPK data |
 | `.jpk-qi-data`, `.jpk-force-map`, `.jpk-qi-series` | JPK | Adapter-dependent | Yes | Yes | No | `core/io/afmformats_reader.py` | `afmformats` via `spmkit[afm]` | Experimental adapter path | Capability follows installed `afmformats` version |
-| `.ibw` | Asylum / Igor Binary Wave | Adapter-dependent | Adapter-dependent | Yes | No | `core/io/afmformats_reader.py` | `afmformats` via `spmkit[afm]` | Experimental adapter path | Not a native IBW implementation on the default branch |
+| `.ibw` v5 (supported header) | Asylum / Igor Binary Wave | Yes | No | Yes | No | `core/io/igor_ibw.py` | None | Native, partial, with synthetic fixtures | Little-endian FP32 2D image stacks within the observed profile |
+| Other supported `.ibw` variants | Asylum / Igor Binary Wave | Adapter-dependent | Adapter-dependent | Yes | No | `core/io/afmformats_reader.py` | `afmformats` via `spmkit[afm]` | Experimental adapter path | Variant coverage follows the installed adapter |
 | `.h5` | Generic HDF5 through adapter | Adapter-dependent | Adapter-dependent | Yes | No | `core/io/afmformats_reader.py` | `afmformats` via `spmkit[afm]` | Experimental adapter path | `.h5` alone does not identify a vendor or scientific role |
 | `.npz` | SPM-Kit Phantoms interchange | Yes | No | Yes | No | `core/io/npz.py` | None | Implemented for declared bundle keys | Not a generic NumPy archive reader |
 
@@ -24,9 +25,14 @@ from spmkit import load              # compact built-in image registry
 from spmkit.core.io import load_any  # images or force data by capability
 ```
 
+The compact registry dispatches `.nid`, `.nhf`, `.gwy` and SPM-Kit `.npz`.
 `load_any` first inspects a registered reader and then loads the requested
 `image` or `force` kind. It also performs content detection for JPK TIFF and
-numbered Nanoscope files.
+numbered Nanoscope files. Use this path or Fathom for native Bruker and the
+supported IBW variants. The compact API and image CLI cover the four
+extensions above.
+
+For a runnable example, see [first image analysis](getting-started/first-analysis.md).
 
 ## NID force spectroscopy
 
@@ -44,6 +50,7 @@ sample by sample with NSFopen 2.2.4. All 408,530 values agreed exactly.
 The regression `test_public_nid_calibration_and_branch_pairing` checks the
 reference digest offline. This tests decoding and header scaling on this file.
 Experimental force accuracy depends on the calibration of the acquisition.
+See [NID adhesion and force-step review](getting-started/nid-review.md).
 [NSFopen 2.2.4](https://pypi.org/project/NSFopen/2.2.4/)
 
 ## Contributing a fixture

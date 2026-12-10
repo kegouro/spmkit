@@ -71,6 +71,15 @@ spmkit workspace scan.nid
 La superficie exacta de la CLI está en la [referencia de CLI](docs/cli.md). Usa
 fixtures sintéticos o redistribuibles al compartir ejemplos.
 
+## Tutoriales reproducibles
+
+Sigue el [primer análisis de imagen](docs/getting-started/first-analysis.md),
+la [revisión de curvas y adhesión NID](docs/getting-started/nid-review.md) y la
+[guía de escalones anotados](docs/getting-started/escalones-nid-fathom.md).
+El [índice de tutoriales](docs/getting-started/tutorials.md) incluye el flujo
+JPK ForceScan 2.0, trabajo firmado, resonancia, KPFM y comparaciones externas.
+[Capturas y procedencia](docs/assets/worked-examples/README.md)
+
 ## Capacidades
 
 | Dominio | Alcance implementado | Frontera de evidencia |
@@ -97,9 +106,10 @@ adaptadora no se presenta como soporte nativo.
 | Gwyddion `.gwy` | Imágenes, lectura/escritura | Wrapper nativo | `spmkit[gwy]` | Implementado; sin equivalencia universal con Gwyddion |
 | NanoSurf `.nhf` | Imágenes | Lector HDF5 nativo | `spmkit[hdf5]` | Experimental |
 | Nanoscope III `.spm` | Imágenes | Lector nativo limitado | Núcleo | Parcial; seis archivos demostrados, sin claim general de la familia Bruker |
-| JPK `.jpk-force` / `.jpk` | Curvas de fuerza | Nativa | Núcleo | Implementado; fixtures sintéticos cubren el parseo |
+| JPK `.jpk-force` / `.jpk` | Curvas de fuerza | Nativa | Núcleo | Implementado; perfil directo y ForceScan 2.0 lcd-info con fixtures sintéticos y comparación sobre curvas CC0 |
 | Exportación JPK TIFF | Curvas de fuerza | Lector nativo detectado por contenido | `spmkit[jpk]` | Experimental |
-| `.jpk-qi-data`, `.jpk-force-map`, `.jpk-qi-series`, `.ibw`, `.h5` | Según adaptador | Adaptador `afmformats` | `spmkit[afm]` | Cobertura experimental del adaptador |
+| IBW v5 FP32 little-endian | Imágenes 2D | Lector nativo limitado | Núcleo | Variante demostrada con fixtures sintéticos |
+| `.jpk-qi-data`, `.jpk-force-map`, `.jpk-qi-series`, otras variantes `.ibw`, `.h5` | Según adaptador | Adaptador `afmformats` | `spmkit[afm]` | Cobertura experimental del adaptador |
 | `.npz` | Intercambio SPM-Kit | Nativa | Núcleo | Implementado |
 
 Consulta [Formatos](docs/FILE_FORMATS.md) para lectura/escritura, rutas de

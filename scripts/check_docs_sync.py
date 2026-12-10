@@ -243,11 +243,20 @@ def main() -> int:
         )
 
     commands = cli_commands()
-    checks.require(len(commands) == 20, "source declares 20 CLI commands")
-    markdown_manual = text(DOCS / "user-guide.md")
+    markdown_manual, tex_manual = (text(path) for path in MANUALS)
+    cli_reference = text(DOCS / "cli.md")
     checks.require(
-        all(f"`{command}`" in markdown_manual for command in commands),
+        all(f"| `{command}` |" in markdown_manual for command in commands),
         "Markdown command index covers every CLI command",
+    )
+    checks.require(
+        all(f"## `spmkit {command}`" in cli_reference for command in commands),
+        "CLI reference covers every CLI command",
+    )
+    checks.require(
+        f"{len(commands)} commands are registered" in tex_manual
+        and all(re.search(rf"^{re.escape(command)} &", tex_manual, re.M) for command in commands),
+        "Printable manual command table and count match CLI source",
     )
     for path in MANUALS:
         body = text(path)
@@ -272,7 +281,6 @@ def main() -> int:
 
     pdf = DOCS / "user-guide.pdf"
     pages = pdf_pages(pdf)
-    checks.require(pages == 19, "committed PDF has 19 pages")
     downloads = text(DOCS / "manual/downloads.md")
     provenance_errors = check_manifest(REPO)
     checks.require(
@@ -281,7 +289,11 @@ def main() -> int:
     )
     for error in provenance_errors:
         print(f"[FAIL] manual provenance: {error}")
-    checks.require("115 KiB" in downloads and "19-page" in downloads, "PDF size/page metadata")
+    size_kib = round(pdf.stat().st_size / 1024)
+    checks.require(
+        pages > 0 and f"{size_kib} KiB | {pages}-page" in downloads,
+        "PDF size and page count agree with the download listing",
+    )
 
     viewer_dir = DOCS / "assets/pdf-viewer"
     viewer = viewer_dir / "viewer.html"

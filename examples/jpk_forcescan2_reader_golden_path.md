@@ -11,6 +11,19 @@ This page proves the reader golden path with the **public API only** (~25
 lines): the file loads, channels are calibrated, segments are coherent, arrays
 are finite, and units are physically plausible. No hidden defaults are used.
 
+## Prerequisites and input
+
+Install SPM-Kit from the current source checkout (`python -m pip install -e .`).
+Download the [representative .jpk-force file](https://ndownloader.figshare.com/files/21113457)
+from the [versioned Figshare deposit](https://doi.org/10.6084/m9.figshare.11637675.v3).
+Run the examples together in a Python session in the input directory.
+Use the normal Core install for this ZIP-based JPK profile.
+
+Expected SHA-256:
+`3403e33ef3647a0241a9138bd4bde4266bb4ad0724545194b02dd5d745a336eb`.
+The [dataset manifest](../tests/validation/fixtures/jpk_forcescan2/paam_dataset_manifest.json)
+records the full ten-file set.
+
 ## 1. Load
 
 ```python
@@ -30,7 +43,8 @@ for s in curve.segments:
 # extend approach 7894 force_n
 # retract retract 8000 force_n
 print(curve.segments[0].metadata)
-# {'num_points': 7894, 'lcd_info': {'height': 1, 'vDeflection': 2}}
+# Includes num_points=7894, height_channel='height',
+# height_conversion_slots=['nominal', 'calibrated'] and lcd_info indexes.
 ```
 
 ## 3. Inspect units and calibration
@@ -61,7 +75,7 @@ print(curve.calibration.spring_constant)            # 0.0466 N/m  (cantiléver b
 ```
 
 Physically plausible: a 15 µm z-scanner approach over ~7 µm with up to 32 nN on
-a compliant hydrogel, consistent with a soft cantilever.
+the stiff-labelled hydrogel sample, consistent with a soft cantilever.
 
 ## 5. Non-mutating metadata summary
 
@@ -87,5 +101,5 @@ substituted (profile, InVOLS and k are all read from the archive).
 
 Not claimed: universal JPK compatibility, physical validation, material
 modulus, time-domain analysis, or SMFS compatibility. See
-`docs/force-spectroscopy.md` for the analysis pipeline, and the campaign
+[force spectroscopy guide](../docs/force-spectroscopy.md) for the analysis pipeline, and the campaign
 report for the full ten-file evidence.

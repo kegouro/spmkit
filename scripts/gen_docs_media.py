@@ -1,31 +1,31 @@
-"""Genera las capturas y GIFs del README a partir de **datos sintéticos** (reproducible).
+"""Capture the current Fathom workspace with public and synthetic example data.
 
-Maneja Fathom headless (offscreen), carga data sintética por los hubs reales y captura
-cada perspectiva a ``docs/images/``. No usa ningún dato de instrumento: todo se genera
-aquí con semillas fijas, así cualquiera puede regenerar los medios del README::
-
-    QT_QPA_PLATFORM=offscreen python scripts/gen_docs_media.py
-
-Requiere el extra ``gui`` (PyQt6 + pyqtgraph) y ``viz``.
+Run from the repository root with the GUI extra installed. See
+docs/assets/worked-examples/README.md for the source data and commands.
 """
 
 from __future__ import annotations
 
+import argparse
 import os
 from pathlib import Path
-
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
 from PyQt6.QtWidgets import QApplication
 
+from spmkit.core.adhesion_review import review_maps
 from spmkit.core.analysis import resonance
+from spmkit.core.analysis.force_windows import WindowOptions
+from spmkit.core.force_window_batch import analyze_window_files
 from spmkit.core.models import ForceCurve, ForceSegment, ForceVolume, SPMChannel, SPMData
 from spmkit.gui.app_workspace import build_workspace
 from spmkit.gui.viewmodels.evaporation_vm import EvaporationResult
+from spmkit.gui.widgets.adhesion_review import AdhesionDialog
+from spmkit.gui.widgets.auto_windows import AutoWindowDialog
 
-OUT = Path(__file__).resolve().parents[1] / "docs" / "images"
-OUT.mkdir(parents=True, exist_ok=True)
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "docs" / "assets" / "worked-examples"
+NID = ROOT / "tests/validation/fixtures/force_foundation/spectroscopy.nid"
 RNG = np.random.default_rng(20240101)
 
 
@@ -126,25 +126,36 @@ def evaporation_result() -> EvaporationResult:
 
 # --------------------------------------------------------------- captura
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--topography", type=Path, help="Public Lancaster AFM scan")
+    parser.add_argument("--output", type=Path, default=OUT)
+    parser.add_argument("--tour", action="store_true", help="Also produce the synthetic GIF")
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     app = QApplication.instance() or QApplication([])
-    ws = build_workspace()
-    ws.resize(1360, 860)
+    ws = build_workspace(open_path=args.topography)
+    ws.resize(1440, 900)
     ws.show()
     app.processEvents()
 
-    def snap(name: str) -> None:
+    def snap(name: str, widget=ws) -> None:
         app.processEvents()
-        ws.grab().save(str(OUT / name))
+        if not widget.grab().save(str(args.output / name)):
+            raise OSError(f"Could not save {name}")
         print("  ✓", name)
 
     image_vm = ws.panel("navigator")._image_vm
     force_vm = ws.panel("force_canvas")._vm
 
     # Imagen + Granos (topografía)
-    image_vm.set_data(topography())
+    if args.topography is None:
+        image_vm.set_data(topography())
     ws.set_perspective("image")
-    snap("fathom_image.png")
+    snap("fathom_image_real.png" if args.topography else "fathom_image.png")
+    image_vm.set_data(topography())
     ws.set_perspective("grains")
+    ws.panel("grains_canvas")._vm.detect()
     snap("fathom_grains.png")
 
     # Sintonía térmica (espectro)
@@ -169,6 +180,33 @@ def main() -> None:
     ws.panel("map_canvas")._vm.compute_now("fast_cpu")
     snap("fathom_map.png")
 
+    # The dialog consumes the same Core result as the interactive review action.
+    dialog = AdhesionDialog(ws)
+    dialog.resize(1280, 800)
+    result = review_maps([NID])
+    if result[1] is None:
+        raise ValueError(f"Could not read the public NID fixture: {result[0][0].error}")
+    dialog.loaded(result)
+    dialog.show()
+    snap("fathom_adhesion.png", dialog)
+    dialog.close()
+
+    windows = AutoWindowDialog(ws)
+    windows.resize(1280, 800)
+    windows.branch.setCurrentIndex(windows.branch.findData("retract"))
+    batch = analyze_window_files([NID], WindowOptions(mode="steps", branch="retract"))
+    windows.done_batch(batch)
+    windows.finish()
+    candidate = next(i for i, row in enumerate(batch.rows) if row.window is not None)
+    windows.table.selectRow(candidate)
+    windows.show()
+    snap("fathom_windows.png", windows)
+    windows.close()
+
+    if not args.tour:
+        ws.close()
+        return
+
     # GIF: recorrido por las perspectivas (cada frame vía PNG temporal + PIL)
     import tempfile
 
@@ -185,9 +223,9 @@ def main() -> None:
             app.processEvents()
             fp = f"{tmp}/frame_{i}.png"
             ws.grab().save(fp)
-            frames.append(Image.open(fp).convert("RGB").resize((680, 430)))
+            frames.append(Image.open(fp).convert("RGB").resize((720, 450)))
         frames[0].save(
-            OUT / "fathom_tour.gif",
+            args.output / "fathom_tour.gif",
             save_all=True,
             append_images=frames[1:],
             duration=1100,

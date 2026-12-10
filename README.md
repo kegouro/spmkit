@@ -6,14 +6,11 @@
 
 **Motor numérico abierto y *workspace* interactivo para Microscopía de Sonda de Barrido (SPM)**
 
-*Nanomecánica, espectroscopía de fuerza de molécula única, metrología de imagen y sensado de masa por resonancia — con física validada por recuperación numérica.*
+*Nanomecánica, espectroscopía de fuerza de molécula única, metrología de imagen y sensado de masa por resonancia — con evidencia numérica publicada por capacidad.*
 
 [![CI](https://github.com/kegouro/spmkit/actions/workflows/ci.yml/badge.svg)](https://github.com/kegouro/spmkit/actions/workflows/ci.yml)
-[![Pruebas](https://img.shields.io/badge/pruebas-CI-brightgreen.svg)](https://github.com/kegouro/spmkit/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](https://pypi.org/project/spmkit/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-yellow.svg)](LICENSE)
-[![Estilo: Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![Tipado: mypy](https://img.shields.io/badge/tipado-mypy%20estricto-blue.svg)](https://mypy-lang.org/)
 [![DOI](https://zenodo.org/badge/1270254374.svg)](https://zenodo.org/badge/latestdoi/1270254374)
 
 **Español** · [English](README.en.md)
@@ -26,9 +23,9 @@
 
 <img src="docs/images/brand/fathom_banner_new.jpeg" alt="Fathom Workspace" width="100%">
 <br><br>
-<img src="docs/images/fathom_tour.gif" alt="Recorrido por las perspectivas de Fathom" width="90%">
+<img src="docs/assets/worked-examples/fathom_image_real.png" alt="Fathom muestra una topografía AFM, el perfil de línea y los parámetros de rugosidad de un escaneo experimental" width="100%">
 
-<sub>Fathom analiza por <b>perspectivas</b>: se cambia de tarea, no de pestaña. Todos los datos mostrados aquí son <b>sintéticos y reproducibles</b> (<a href="scripts/gen_docs_media.py"><code>scripts/gen_docs_media.py</code></a>).</sub>
+<sub>Fathom en la perspectiva Imagen sobre un escaneo AFM de S. Jarvis y R. Young (Universidad de Lancaster, CC BY). <a href="docs/assets/worked-examples/README.md">Fuente y reproducción</a> · <a href="docs/images/fathom_tour.gif">Recorrido histórico</a>.</sub>
 
 </div>
 
@@ -67,8 +64,8 @@ Se organiza en dos capas con una frontera estricta entre ellas:
 
 | Capa | Rol | Instalación |
 |------|-----|-------------|
-| **`spmkit.core`** | El **motor numérico** puro, sin interfaz gráfica: lectores de formato, análisis validado y exportación. Python + NumPy; dependencias pesadas opcionales. | `pip install spmkit` |
-| **Fathom** | El **workspace interactivo** (PyQt6) construido sobre ese motor, diseñado como una alternativa abierta para flujos de trabajo habitualmente realizados con Nanosurf ANA y JPK Data Processing. | `pip install "spmkit[gui]"` |
+| **`spmkit.core`** | El **motor numérico** puro, sin interfaz gráfica: lectores de formato, análisis con evidencia por capacidad y exportación. Python, NumPy y SciPy. | `python -m pip install -e .` desde el clon |
+| **Fathom** | El **workspace interactivo** (PyQt6) construido sobre ese motor, diseñado como una alternativa abierta para flujos de trabajo habitualmente realizados con Nanosurf ANA y JPK Data Processing. | `python -m pip install -e ".[gui]"` desde el clon |
 
 Esa separación no es cosmética: **`core/` no importa ninguna capa de interfaz**, y una prueba de arquitectura lo hace cumplir. Todo el análisis es scriptable, corre *headless* en un servidor o clúster, y la GUI es un panel de control transparente hacia el mismo código.
 
@@ -82,19 +79,19 @@ spmkit workspace scan.nid     # abre Fathom sobre un archivo
 
 **Nanomecánica cuantitativa**
 - Ajuste de contacto: **Hertz esférico**, **paraboloide**, **Sneddon cónico**, **DMT** y **JKR adhesivo**.
-- Detección de contacto por **ajuste conjunto** (variable projection), inmune al sesgo del ruido de línea base que afecta a los umbrales k·σ ingenuos.
+- Detección de contacto por **ajuste conjunto** (variable projection), con una alternativa al umbral k·σ cuando el ruido de línea base dificulta elegir el contacto.
 - **Incertidumbre por Monte Carlo** propagada desde la calibración (InVOLS, constante de resorte).
 - Calibración de la palanca: InVOLS y **k por el método de ruido térmico** (equipartición).
 - Ventanas de ajuste manual estilo JPK, con selección de región en vivo.
 
 **Espectroscopía de fuerza de molécula única (SMFS)**
-- Detección de eventos de ruptura por **prominencia** con piso de altura k·σ sobre la línea base (mata los *blips* de ruido).
+- Detección de eventos de ruptura por **prominencia** con piso de altura k·σ sobre la línea base para filtrar candidatos de baja amplitud.
 - Ajuste de cadena polimérica por evento: **WLC** (Marko-Siggia / Bouchiat) y **FJC** (Langevin).
 - Control de calidad (descarta ajustes de R² bajo) e **histograma de longitudes de contorno** de población.
 
 **Mapas de force-volume**
 - Mapea propiedades locales (módulo, adhesión, disipación) a coordenadas espaciales.
-- Motor **vectorizado CPU/GPU** (NumPy / CuPy) que replica exactamente la forma cerrada del ajuste escalar.
+- Motor **vectorizado CPU/GPU** (NumPy / CuPy) para los modelos compatibles con la ruta rápida. La ruta por curva admite una receta y parámetros diferentes.
 - *Linked brushing* interactivo entre el mapa, el histograma y la curva individual.
 
 **Resonancia y sensado de masa**
@@ -105,9 +102,16 @@ spmkit workspace scan.nid     # abre Fathom sobre un archivo
 - Rugosidad **ISO 25178** (Sa, Sq, Sz…), perfiles de línea interactivos, nivelado (plano / polinómico / por filas).
 - **KPFM / CPD** con función de trabajo de la muestra, detección de granos, análisis espectral (PSD radial, dimensión fractal, longitud de correlación).
 
+**Operaciones recientes para fuerza e imagen**
+
+- **NID en Fathom.** Longitud adquirida por rama, inspección por muestra, zoom rectangular, ejes y estilos de curva ajustables. El revisor de adhesión permite decidir inclusiones y exportar trazas completas. Ventanas automáticas propone escalones o contacto Hertz por curva y genera figuras indexadas con SHA-256. [Flujo NID](docs/getting-started/nid-review.md)
+- **Fuerza en el núcleo.** Calibración, separación, línea base, detección de contacto por consenso, ajuste con diagnóstico de fiabilidad, viscoelasticidad temporal y herramientas SMFS. El trabajo firmado sigue el orden de adquisición y conserva los retrocesos de la coordenada. [API de fuerza](docs/api.md#force-data) · [Semántica de coordenadas](docs/architecture/FORCE_COORDINATE_SEMANTICS.md)
+- **Imagen.** Familias de procesado comparadas por operación con Gwyddion 2.71, incluidas variantes de nivelación, corrección de filas y cicatrices, estimación de fondo, filtros de vecindad y derivadas. [Registro de capacidades y evidencia](docs/parity/CAPABILITY_LEDGER.md)
+- **Procedencia.** `analyze` genera un manifiesto de ejecución con SHA-256, parámetros, versiones y avisos. Fathom conserva recetas de análisis en exportaciones compatibles y verifica la identidad de la adquisición guardada en proyectos con hash. [Flujo reproducible](docs/getting-started/first-analysis.md)
+
 **Ingeniería y confianza**
-- **Nada hardcodeado**: cada umbral, modelo, unidad y parámetro es **editable en la interfaz**.
-- **Exportación con fidelidad científica**: CSV trazable con metadatos, **unidad física en cada columna** y estadística por propiedad; nunca vuelca `NaN`.
+- **Parámetros visibles** en los flujos que los exponen: selección de canal, modelo, geometría de punta, ventanas y umbrales.
+- **Exportación con fidelidad científica**: tablas de curvas, mapas, figuras, recetas y metadatos según el flujo. Conserva los avisos, las celdas ausentes y el denominador de curvas.
 - **Extensibilidad por *entry-points***: formatos, análisis y perspectivas nuevos se registran **sin tocar el núcleo**.
 - **Personalización visual**: temas con presets (Grafito, Papel, NanoSurf oro, Nord, Dracula, Solarized, Gruvbox), acento y tipografía, con vista previa en vivo.
 
@@ -119,30 +123,36 @@ Fathom expone **doce perspectivas**. Cada una es una vista completa —paneles, 
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/fathom_force.png" alt="Curva de fuerza"></td>
-<td width="50%"><img src="docs/images/fathom_map.png" alt="Mapa de force-volume"></td>
+<td width="50%"><img src="docs/assets/worked-examples/fathom_force.png" alt="Fathom muestra un ajuste de contacto sobre curvas sintéticas, con residuos y módulo"></td>
+<td width="50%"><img src="docs/assets/worked-examples/fathom_map.png" alt="Mapa de módulo sobre un volumen sintético de 16 por 16 curvas y su histograma"></td>
 </tr>
 <tr>
 <td align="center"><b>Curva de fuerza</b> — ajuste de contacto con módulo, incertidumbre, residuos y exportación científica.</td>
 <td align="center"><b>Mapa</b> — mapa de módulo de un force-volume con histograma de población y colormap perceptual.</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/fathom_resonance.png" alt="Sintonía térmica"></td>
-<td width="50%"><img src="docs/images/fathom_evaporation.png" alt="Evaporación"></td>
+<td width="50%"><img src="docs/assets/worked-examples/fathom_resonance.png" alt="Pico de resonancia en un espectro térmico sintético en Fathom"></td>
+<td width="50%"><img src="docs/assets/worked-examples/fathom_evaporation.png" alt="Series sintéticas de frecuencia de resonancia y masa añadida en Fathom"></td>
 </tr>
 <tr>
 <td align="center"><b>Sintonía térmica</b> — ajuste SHO del ruido térmico → f₀, Q y k.</td>
 <td align="center"><b>Evaporación</b> — sensado de masa por desplazamiento de frecuencia: f(t), Δm(t) y ley d².</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/fathom_image.png" alt="Imagen"></td>
-<td width="50%"><img src="docs/images/fathom_grains.png" alt="Granos"></td>
+<td width="50%"><img src="docs/assets/worked-examples/fathom_adhesion.png" alt="Fathom muestra las curvas del NID, la referencia de adhesión y las decisiones de inclusión"></td>
+<td width="50%"><img src="docs/assets/worked-examples/fathom_grains.png" alt="Segmentación de partículas sobre una topografía sintética en Fathom"></td>
 </tr>
 <tr>
-<td align="center"><b>Imagen</b> — topografía: nivelado, perfil de línea, rugosidad ISO 25178 y KPFM.</td>
+<td align="center"><b>Adhesión por curva</b> — revisión de retracción en el NID público, con avisos y decisiones de inclusión.</td>
 <td align="center"><b>Granos</b> — detección de partículas con estadística (conteo, diámetro, cobertura).</td>
 </tr>
 </table>
+
+La captura de Imagen de la portada usa el escaneo público de Lancaster. La
+revisión de adhesión usa la adquisición Nanosurf de NSFopen. Las otras vistas
+de la tabla usan entradas sintéticas deterministas.
+[Ejemplo de adhesión y figura exportada](docs/getting-started/nid-review.md) ·
+[Ventanas automáticas en Fathom](docs/getting-started/fathom-quick-start.md#force-map-windows)
 
 <details>
 <summary><b>Las doce perspectivas, en una tabla</b></summary>
@@ -168,11 +178,27 @@ Fathom expone **doce perspectivas**. Cada una es una vista completa —paneles, 
 
 ## Instalación
 
+El código de este repositorio declara `0.1.5.dev0`. La última versión etiquetada
+en GitHub es `0.1.4`, y PyPI distribuye `0.1.2`. Para reproducir las funciones de
+esta página, instala desde el clon y registra su revisión Git. Requisitos del
+núcleo: Python ≥ 3.11, NumPy ≥ 2.0 y SciPy ≥ 1.14.
+
 ```bash
-pip install spmkit              # solo el motor numérico (servidores / HPC)
-pip install "spmkit[gui]"       # + Fathom (estaciones de trabajo)
-pip install "spmkit[all]"       # todo: GUI, HDF5, reportes, granos, formatos extra
+git clone https://github.com/kegouro/spmkit.git
+cd spmkit
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[gui]"    # núcleo, CLI y Fathom
+spmkit --version
+spmkit --help
 ```
+
+Para un servidor sin escritorio usa `python -m pip install -e .`. En Windows
+PowerShell, activa con `.venv\Scripts\Activate.ps1`. Usa `".[all]"` para el
+conjunto de extras enumerado por el proyecto. El paralelismo Joblib y la
+exportación a DataFrame tienen extras propios. La ruta GPU requiere CuPy
+instalado en un entorno CUDA compatible.
+[Versiones, opciones y verificación](docs/getting-started/installation.md)
 
 Las dependencias pesadas son **extras opcionales**, de modo que el motor base queda liviano:
 
@@ -181,7 +207,8 @@ Las dependencias pesadas son **extras opcionales**, de modo que el motor base qu
 | `gui` | Fathom (PyQt6, pyqtgraph, matplotlib). |
 | `afm` | Lectores de la cola larga vía `afmformats` (JPK QI, `.ibw`, HDF5, NT-MDT…). |
 | `jpk` | Curvas de fuerza JPK en formato TIFF (`tifffile`). |
-| `grains` | Detección de granos y ajustes SHO (`scipy`). |
+| Núcleo | Detección de granos y ajustes SHO con SciPy, incluido en la instalación base. |
+| `parallel`, `pandas` | Joblib para el pipeline por curvas y exportación a DataFrame, respectivamente. |
 | `hdf5` | Lectura/escritura HDF5 (`h5py`). |
 | `gwy` | Interoperabilidad con Gwyddion (`.gwy`). |
 | `report` | Reportes HTML/PDF (`jinja2` + `viz`). |
@@ -208,10 +235,12 @@ print(roughness.statistics(ch))           # Sa, Sq, Sz… (ISO 25178)
 from spmkit.core.io import load_any
 from spmkit.core.analysis import forcecurve
 
-vol, _ = load_any("indent.jpk-force")     # → ForceVolume calibrado
+vol, kind = load_any("indent.jpk-force", kind="force")
+assert kind == "force"
 seg = vol.curve(0).extend                  # segmento de aproximación
-x = forcecurve.display_axis(seg.separation, seg.raw_height)
-fit = forcecurve.fit_force_curve(x, seg.force, model="dmt")
+# Ejemplo para una curva JPK con fuerza y separación calibradas.
+assert seg.force is not None and seg.separation is not None
+fit = forcecurve.fit_force_curve(seg.separation, seg.force, model="dmt", tip_radius=5e-6)
 print(fit.young_modulus, fit.r_squared)   # módulo de Young y bondad de ajuste
 ```
 
@@ -225,8 +254,8 @@ spmkit workspace scan.nid     # abre Fathom en el archivo indicado
 
 ```bash
 spmkit info scan.nid                     # metadatos del instrumento
-spmkit nanomech indent.jpk-force         # ajuste de contacto de una curva
-spmkit forcemap volume.jpk-qi -o mapa    # mapa de módulo de un force-volume
+spmkit forcecurve indent.jpk-force --tip-radius 5e-6  # radio en metros, usa el de tu sonda
+spmkit forcemap volume.jpk-qi-data --pipeline -o mapa.csv    # mapa de módulo de un force-volume
 spmkit evaporation ./serie_termica/      # sensado de masa por evaporación
 spmkit convert scan.nid scan.gwy         # transcribe a Gwyddion
 ```
@@ -235,16 +264,33 @@ spmkit convert scan.nid scan.gwy         # transcribe a Gwyddion
 
 ## Tutoriales
 
+| Etapa | Material | Datos y salida |
+|---|---|---|
+| 1 · Primer análisis | [CLI sin datos externos y AFM experimental](docs/getting-started/first-analysis.md) | NPZ sintético y un `.spm` público. Rugosidad, perfil, manifiesto y comparación visual del nivelado. |
+| 2 · Primeros pasos en Fathom | [Inicio de Fathom](docs/getting-started/fathom-quick-start.md) | Elección de canal, ruta del lector, proyecto y exportación. |
+| 3 · Fuerza NID | [Escalones manuales](docs/getting-started/escalones-nid-fathom.md) · [Guía P0 (PDF)](docs/getting-started/guia-p0-nid.pdf) · [Adhesión, batch y figuras](docs/getting-started/nid-review.md) | NID de NSFopen con 100 curvas. Selección de muestras, JSONL de escalones, adhesión en nN y trazabilidad por curva. |
+| 4 · Fuerza JPK | [ForceScan 2.0 y calibración](examples/jpk_forcescan2_reader_golden_path.md) · [Trabajo firmado](examples/force_path_work_real_curve.md) | Curva CC0 de hidrogel PAAm. Inspección de calibración y cálculo de trabajo en julios por trayectoria. |
+| 5 · Flujos avanzados | [Manual](docs/user-guide.md#8-endtoend-workflows) · [Flujos del ecosistema](docs/ecosystem/workflows/index.md) · [Contrastes públicos de fuerza](docs/validation/force-steps-public/README.md) | Resonancia, evaporación, KPFM, PSD, lotes, comparación externa y extensiones. |
+
+[Índice completo de tutoriales](docs/getting-started/tutorials.md)
+
+![Topografía AFM experimental antes y después de sustraer un plano, con una vista ampliada de la escala de alturas residuales](docs/assets/worked-examples/afm-plane-leveling.png)
+
+*Topografía experimental de Lancaster, canal Height. Los dos primeros paneles
+comparten escala en nm. El tercero muestra las alturas residuales en una escala
+más fina.* [Datos, unidades y código de reproducción](docs/getting-started/first-analysis.md)
+
+
 <details>
 <summary><b>1. Analizar una curva de fuerza (módulo de Young)</b></summary>
 
 1. `spmkit workspace indent.jpk-force` (o **Abrir…** en Fathom). El archivo se rutea a la perspectiva **Curva de fuerza**.
-2. En el panel **Pipeline** (abajo) elige el **modelo** de contacto (Hertz esférico, DMT, JKR…), el **radio de punta** y el método de **contacto** (Conjunto o umbral).
+2. En el panel **Parámetros** (panel lateral en la vista actual) elige el **modelo** de contacto (Hertz esférico, DMT, JKR…), el **radio de punta** y el método de **contacto** (Conjunto o umbral).
 3. El **Inspector** (derecha) muestra el módulo de Young, R², punto de contacto, adhesión e incertidumbre ± (Monte Carlo).
 4. Para restringir el ajuste, activa **Región** y arrastra la ventana sobre la rama de carga.
 5. **Exportar curva…** genera un CSV con el ajuste, unidades y la tabla separación/fuerza.
 
-Equivale a: `spmkit nanomech indent.jpk-force --model dmt`.
+En la CLI, usa `spmkit forcecurve indent.jpk-force --model dmt --tip-radius 5e-6` para un radio medido de 5 µm. Documenta el eje de separación y la ventana; la receta de la CLI puede diferir de la sesión gráfica.
 </details>
 
 <details>
@@ -252,11 +298,11 @@ Equivale a: `spmkit nanomech indent.jpk-force --model dmt`.
 
 1. Abre un force-volume (`.jpk-qi`, `.nid` de espectroscopía). Cambia a la perspectiva **Mapa**.
 2. Elige la **Propiedad** (Módulo E, adhesión, disipación…), el **motor** (CPU rápido / pipeline) y el **colormap**.
-3. **Calcular mapa** ajusta las miles de curvas de una sola vez (vectorizado). El **histograma** resume la población (mediana ± desviación).
+3. **Calcular mapa** aplica el motor seleccionado al volumen. Las ramas de largo variable necesitan la ruta por curva. El **histograma** resume la población (mediana ± desviación).
 4. Seleccionar un píxel del mapa muestra su curva individual en el Inspector (*linked brushing*).
 5. **Exportar datos…** vuelca el mapa por punto con unidades y metadatos de la receta.
 
-Equivale a: `spmkit forcemap volume.jpk-qi -o mapa`.
+Equivale a: `spmkit forcemap volume.jpk-qi-data --pipeline -o mapa.csv`.
 </details>
 
 <details>
@@ -267,7 +313,10 @@ Equivale a: `spmkit forcemap volume.jpk-qi -o mapa`.
 3. Acota el **rango de frecuencia** alrededor del pico si hay modos vecinos.
 4. **Calcular k (térmico)** integra ⟨x²⟩ = ∫ ASD² df sobre el rango y aplica equipartición con el factor de forma de modo χ editable.
 
-> Validado contra un instrumento real: f₀ recuperada al 0.01 %, Q al 4 %, k al ~2 %.
+> La comparación con una sintonía instrumental sirve para comprobar el ajuste
+> en esa adquisición. La calibración experimental depende de las unidades de ASD,
+> la banda integrada, la temperatura y el factor de modo.
+> [Ejemplo SHO y alcance del método](docs/user-guide.md#84-thermal-tune-and-cantilever-calibration)
 </details>
 
 <details>
@@ -292,10 +341,15 @@ spmkit --help
 
 | Comando | Qué hace |
 |---------|----------|
-| `info` | Metadatos e inventario de canales de un archivo. |
+| `info` | Metadatos e inventario de canales del registro compacto de imagen. |
+| `roughness` | Sa, Sq, Sz, Ssk y Sku del canal seleccionado. |
+| `profile` | Perfil de línea entre dos coordenadas de píxel. |
+| `psd` | Densidad espectral radial y estimaciones de rugosidad autoafín. |
+| `grains` | Segmentación y estadísticas de partículas. |
 | `analyze` | Análisis de imagen (rugosidad, KPFM…) de un canal. |
 | `nanomech` | Ajuste de contacto de una curva de fuerza. |
-| `forcecurve` | Carga y describe una curva de fuerza calibrada. |
+| `forcecurve` | Ajusta un modelo de contacto a una curva via el lector de fuerza. |
+| `force-steps` | Cuantifica escalones anotados en CSV y escribe una fila JSON por anotación. |
 | `forcemap` | Mapa de propiedades de un force-volume. |
 | `forcereport` | Reporte HTML/PDF de un force-volume. |
 | `forceexport` | Exporta curvas/mapas de fuerza con fidelidad científica. |
@@ -371,7 +425,7 @@ graph TD
     end
     subgraph N["spmkit.core · Python puro"]
         IO["io · lectores de formato"]
-        ANALYSIS["analysis · algoritmos validados"]
+        ANALYSIS["analysis · operaciones numéricas"]
         MODELS["models · SPMData / ForceVolume"]
         EXPORT["export · CSV / JSON / HDF5"]
     end
@@ -418,15 +472,23 @@ flowchart LR
 
 | Extensión | Origen | Soporte |
 |-----------|--------|---------|
-| `.nid` | NanoSurf clásico | Lectura validada a **precisión de máquina** contra Gwyddion; imagen y espectroscopía. |
+| `.nid` | NanoSurf clásico | Imagen y fuerza en variantes demostradas. Incluye comparaciones de orientación, trazabilidad byte a byte y comparación de fuerza/altura con NSFopen sobre el NID público. |
 | `.gwy` | Gwyddion | Lectura y escritura nativa. |
 | `.nhf` | NanoSurf HDF5 | Lectura (experimental). |
 | `.spm` / `.00N` | Bruker / Nanoscope | Imagen Nanoscope III `.spm` — soporte **parcial**; seis archivos demostrados contra Gwyddion 2.71 a precisión de matriz. `.00N` no fue evaluado en este hito. |
-| `.jpk-force` / `.jpk-qi` | JPK Instruments | Curvas y mapas de fuerza (extra `afm`). |
+| `.jpk-force`, `.jpk` | JPK Instruments | Lector nativo de curvas. Incluye ForceScan 2.0 con perfil `lcd-info`. |
+| `.jpk-qi-data`, `.jpk-force-map`, `.jpk-qi-series` | JPK Instruments | Mapas de fuerza vía `afmformats` (extra `afm`). |
 | JPK-TIFF | JPK (exportación TIFF) | Curvas de fuerza detectadas **por contenido** (extra `jpk`). |
-| `.ibw`, HDF5, NT-MDT… | Varios | Cola larga vía `afmformats` (extra `afm`). |
+| `.ibw` | Asylum / Igor Binary Wave | Lector nativo limitado a imágenes IBW v5 little-endian FP32 2D con el perfil admitido. Otros casos pueden usar el adaptador `afmformats`. |
+| `.npz` | SPM-Kit Phantoms | Intercambio sintético con claves y unidades declaradas. |
+| HDF5, NT-MDT y otros | Varios | Rutas experimentales vía `afmformats` (extra `afm`). |
 
-> Los datos de instrumento nunca se versionan: `reference/` está en `.gitignore`. Todas las figuras de esta documentación se generan con **datos sintéticos**.
+La API compacta `spmkit.load` y la CLI de imagen admiten `.nid`, `.nhf`,
+`.gwy` y el `.npz` de SPM-Kit. Para detección por contenido, `.spm`, `.ibw`
+nativo y fuerza, usa `spmkit.core.io.inspect_any` y `load_any` o Fathom.
+Mantén adquisiciones de laboratorio y descargas en un directorio de trabajo.
+El NID público de NSFopen se conserva como fixture con su licencia.
+[Matriz de formatos](docs/FILE_FORMATS.md)
 
 ---
 
@@ -491,7 +553,7 @@ Los modelos cuentan con pruebas de recuperación numérica de alcance específic
 | WLC / FJC | Longitud de contorno, persistencia / Kuhn | < 1 % |
 | JKR adhesivo | E\*, trabajo de adhesión | < 2 % (E\*), límite Hertz w = 0 |
 | Relajación SLS | Tiempo característico τ | < 4 % |
-| Sintonía térmica (SHO) | f₀, Q | 0.01 % / 4 % vs instrumento real |
+| Sintonía térmica (SHO) | f₀, Q, k | Pruebas numéricas y comparación instrumental acotada. [Alcance](docs/theory/resonance.md) |
 
 Además del *round-trip* de formatos (correlación de **precisión de máquina** contra Gwyddion), el lector `.nid` incluye **trazabilidad byte a byte** (`spmkit verify`). La integración continua cubre pruebas de núcleo, validación y GUI (esta última *offscreen*) en Python 3.11 y 3.12; la reproducción local completa requiere los extras correspondientes.
 
@@ -547,19 +609,27 @@ make gui        # lanza Fathom
 
 - **Tipos**: `mypy` estricto sobre `core` (`disallow_untyped_defs`). **Estilo**: `black` y `ruff` a 100 columnas.
 - **Pruebas**: `tests/core/` (unitarias), `tests/validation/` (trazabilidad científica), `tests/gui/` (offscreen, requieren los extras `gui` + `test-gui`).
-- **Convención**: todo análisis numérico vive en `src/spmkit/core/`; `cli/` y `gui/` solo lo invocan. Ver [`CLAUDE.md`](CLAUDE.md) y [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- **Convención**: todo análisis numérico vive en `src/spmkit/core/`; `cli/` y `gui/` solo lo invocan. Ver [Arquitectura](docs/ARCHITECTURE.md) y [Contribuir](CONTRIBUTING.md).
 
 ## Agradecimientos
+
+Tomás Corrales y el SPM Lab de la Universidad Técnica Federico Santa María proporcionaron datasets experimentales seleccionados y contexto de laboratorio durante el desarrollo y la evaluación de SPM-Kit.
 
 María Saavedra Fredes y Benjamin Schleyer ayudaron a localizar y compartir datasets candidatos para la campaña de validación.
 
 ### Reproducir los medios de este README
 
-Todas las capturas y el GIF se regeneran de datos sintéticos, sin ningún archivo de instrumento:
+Los medios actuales combinan el NID público de NSFopen, el escaneo AFM público
+de Lancaster y entradas sintéticas deterministas. Los generadores usan lectores,
+análisis, gráficos y vistas de SPM-Kit. Instala `".[gui]"` desde el clon.
 
 ```bash
-QT_QPA_PLATFORM=offscreen python scripts/gen_docs_media.py
+scan=/ruta/a/figure2b_04231728.0_00001.spm
+MPLBACKEND=Agg python scripts/gen_worked_figures.py --topography "$scan"
+QT_QPA_PLATFORM=offscreen python scripts/gen_docs_media.py --topography "$scan"
 ```
+
+[Inventario, licencias, sumas SHA-256 y medios históricos](docs/assets/worked-examples/README.md)
 
 ---
 
